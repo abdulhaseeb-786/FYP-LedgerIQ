@@ -1,0 +1,83 @@
+account_name,line_code,note
+Petty Cash Imprest,BS.CA.CASH,imprest system
+Bank Al Habib - PLS Saving,BS.CA.CASH,bank with product type
+Cheques In Hand,BS.CA.CASH,undeposited cheques
+Cash At Branch Counter,BS.CA.CASH,branch cash
+Debtors Control Account,BS.CA.TRADE_DEBTS,control account idiom
+Receivable From Distributors,BS.CA.TRADE_DEBTS,channel wording
+Export Debtors - FOB,BS.CA.TRADE_DEBTS,trade term suffix
+Book Debts,BS.CA.TRADE_DEBTS,legacy term
+Provision Against Bad Debts,BS.CA.PROV_DOUBTFUL,contra asset
+Work In Process,BS.CA.STOCK,wip is stock
+Packing Material Stock,BS.CA.STOCK,stock category
+Stock Of Yarn,BS.CA.STOCK,textile specific
+Diesel & Lubricants Store,BS.CA.STORES,consumable store
+Spare Parts For Machinery,BS.CA.STORES,spares
+Margin Against Letter Of Credit,BS.CA.ADVANCES,LC margin is an advance
+Advance To Staff,BS.CA.ADVANCES,staff advance
+Prepaid Insurance Premium,BS.CA.ADVANCES,prepayment
+Sales Tax Refund Due,BS.CA.TAX_REFUNDABLE,refund asset
+Treasury Bills - 3 Month,BS.CA.ST_INVESTMENT,short tenor investment
+Term Deposit Receipt 90 Days,BS.CA.ST_INVESTMENT,TDR short
+Land - Freehold,BS.NCA.PPE,land
+Factory Shed,BS.NCA.PPE,building type
+Generator Set 500 KVA,BS.NCA.PPE,plant item
+Tools & Dies,BS.NCA.PPE,ppe detail
+Provision For Depreciation,BS.NCA.ACC_DEP,alternate contra wording
+Goodwill On Acquisition,BS.NCA.INTANGIBLE,intangible
+ERP Implementation Cost,BS.NCA.INTANGIBLE,capitalised software
+Investment In Subsidiary,BS.NCA.LT_INVESTMENT,long term investment
+Rent Deposit - Warehouse,BS.NCA.LT_DEPOSITS,long term deposit
+Payable To Vendors,BS.CL.TRADE_PAYABLES,vendor payable
+Bills Payable,BS.CL.TRADE_PAYABLES,instrument
+Outstanding Expenses,BS.CL.TRADE_PAYABLES,accrual idiom
+Electricity Bill Payable,BS.CL.TRADE_PAYABLES,utility accrual
+Advance From Customers,BS.CL.TRADE_PAYABLES,customer advance is a liability
+Export Refinance Facility,BS.CL.SHORT_TERM_BORROWING,SBP facility
+Overdraft With Askari Bank,BS.CL.SHORT_TERM_BORROWING,overdraft
+Finance Cost Payable,BS.CL.ACCRUED_MARKUP,accrued markup by another name
+Interest Accrued But Not Due,BS.CL.ACCRUED_MARKUP,accrual wording
+Provision For Current Taxation,BS.CL.TAX_PAYABLE,tax provision
+Income Tax Deducted On Salaries,BS.CL.WHT_PAYABLE,wht on salary
+Sales Tax Withheld From Vendors,BS.CL.WHT_PAYABLE,sales tax withholding
+Dividend Payable To Shareholders,BS.CL.UNCLAIMED_DIVIDEND,dividend
+Current Maturity Of Lease,BS.CL.CURRENT_PORTION,current portion
+Loan From Sponsors,BS.NCL.LONG_TERM_FINANCE,sponsor loan
+Syndicated Term Loan,BS.NCL.LONG_TERM_FINANCE,facility
+Musharakah Finance - Long Term,BS.NCL.LONG_TERM_FINANCE,islamic finance
+Lease Rental Obligation,BS.NCL.LEASE,lease
+Provision For Gratuity,BS.NCL.DEFERRED_LIAB,employee benefit
+Deferred Tax Liability - Net,BS.NCL.DEFERRED_TAX,deferred tax
+Ordinary Shares Of Rs 10 Each,BS.EQ.SHARE_CAPITAL,pk share denomination
+Partners Capital,BS.EQ.SHARE_CAPITAL,partnership idiom
+Premium On Issue Of Shares,BS.EQ.SHARE_PREMIUM,share premium
+General Reserve Fund,BS.EQ.RESERVES,reserve
+Accumulated Losses,BS.EQ.RETAINED,accumulated deficit
+Revaluation Surplus On Building,BS.EQ.REVAL_SURPLUS,revaluation
+Gross Sales,PL.REVENUE,revenue
+Contract Revenue Recognised,PL.REVENUE,ifrs 15 wording
+Service Charges Income,PL.REVENUE,service revenue
+Sales Return Inward,PL.SALES_RETURN,returns
+Trade Discount Given,PL.SALES_RETURN,contra revenue
+Purchases Of Raw Material,PL.COST_OF_SALES,purchases
+Direct Labour Cost,PL.COST_OF_SALES,direct cost
+Factory Overheads Absorbed,PL.COST_OF_SALES,manufacturing overhead
+Power & Fuel - Factory,PL.COST_OF_SALES,factory utility
+Export Development Surcharge,PL.DISTRIBUTION,export selling cost
+Sales Promotion Expense,PL.DISTRIBUTION,selling
+Transportation To Customers,PL.DISTRIBUTION,outward freight
+Rent Rates & Taxes - Office,PL.ADMIN,admin overhead
+Telephone & Internet,PL.ADMIN,admin overhead
+Repair & Maintenance - Office,PL.ADMIN,admin overhead
+Directors Remuneration,PL.ADMIN,admin overhead
+Bank Interest On Term Loan,PL.FINANCE_COST,finance cost
+Guarantee Commission To Bank,PL.FINANCE_COST,finance cost
+Workers Welfare Fund,PL.OTHER_EXPENSE,pk statutory levy
+Loss On Disposal Of Vehicle,PL.OTHER_EXPENSE,disposal loss
+Rental Income From Property,PL.OTHER_INCOME,other income
+Gain On Sale Of Machinery,PL.OTHER_INCOME,disposal gain
+Deferred Tax Charge,PL.TAXATION,tax charge
+Suspense Account,,should abstain - not classifiable
+Temporary Ledger Head,,should abstain
+Zibber Holdings Pvt Ltd,,should abstain - a party name
+Miscellaneous,,should abstain - meaningless

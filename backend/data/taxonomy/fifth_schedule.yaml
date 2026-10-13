@@ -1,0 +1,365 @@
+# Statutory reporting lines for a non-listed company under the Fifth Schedule
+# to the Companies Act 2017, read together with the IFRS for SMEs presentation
+# requirements.
+#
+# `order` fixes the sequence lines appear on the face of the statement, which in
+# turn fixes note numbering (Module 3 walks these in order and allocates note
+# numbers sequentially from the first non-policy note).
+#
+# `keywords` are the surface forms a client's own chart of accounts is likely to
+# use. They serve the lexical matcher directly and are appended to the line name
+# before embedding, which materially improves the semantic match on short,
+# abbreviated account names.
+#
+# `flip_to` names the line an account moves to when its balance sits on the
+# side opposite to the one the line expects. This is the polarity rule: a bank
+# account in credit is not a negative asset, it is an overdraft.
+
+standard: companies_act_2017_fifth_schedule
+applies_to: non-listed company
+version: "2025.1"
+
+lines:
+  # --- Equity ---------------------------------------------------------------
+  - code: BS.EQ.SHARE_CAPITAL
+    name: Issued, subscribed and paid up share capital
+    element: equity
+    statement: balance_sheet
+    section: Share capital and reserves
+    order: 100
+    note: required
+    keywords: [share capital, paid up capital, ordinary share capital, equity shares, capital account, authorised capital, proprietor capital, sarmaya, malik ka sarmaya, hissadari]
+
+  - code: BS.EQ.SHARE_PREMIUM
+    name: Share premium
+    element: equity
+    statement: balance_sheet
+    section: Share capital and reserves
+    order: 110
+    keywords: [share premium, securities premium, capital reserve]
+
+  - code: BS.EQ.RESERVES
+    name: Revenue reserves
+    element: equity
+    statement: balance_sheet
+    section: Share capital and reserves
+    order: 120
+    keywords: [general reserve, revenue reserve, retained earnings reserve]
+
+  - code: BS.EQ.RETAINED
+    name: Unappropriated profit
+    element: equity
+    statement: balance_sheet
+    section: Share capital and reserves
+    order: 130
+    keywords: [unappropriated profit, retained earnings, accumulated profit, profit and loss account, accumulated loss, appropriation]
+
+  - code: BS.EQ.REVAL_SURPLUS
+    name: Surplus on revaluation of property, plant and equipment
+    element: equity
+    statement: balance_sheet
+    section: Share capital and reserves
+    order: 140
+    note: required
+    keywords: [revaluation surplus, surplus on revaluation, revaluation reserve]
+
+  # --- Non-current liabilities ---------------------------------------------
+  - code: BS.NCL.LONG_TERM_FINANCE
+    name: Long term financing
+    element: liability
+    statement: balance_sheet
+    section: Non-current liabilities
+    order: 200
+    note: required
+    keywords: [long term loan, term finance, long term financing, demand finance, director loan long term, directors loan, syndicated term loan, syndicated finance, syndicated loan, term loan, qarza bank muddat e daraz, bada qarza]
+
+  - code: BS.NCL.LEASE
+    name: Lease liabilities
+    element: liability
+    statement: balance_sheet
+    section: Non-current liabilities
+    order: 210
+    note: required
+    keywords: [lease liability, liabilities against assets subject to finance lease, ijarah payable, diminishing musharakah, ijarah]
+
+  - code: BS.NCL.DEFERRED_LIAB
+    name: Deferred liabilities
+    element: liability
+    statement: balance_sheet
+    section: Non-current liabilities
+    order: 220
+    note: required
+    keywords: [staff gratuity, gratuity payable, employee benefits obligation, deferred liability, gratuity, leave encashment, staff retirement benefit]
+
+  - code: BS.NCL.DEFERRED_TAX
+    name: Deferred taxation
+    element: liability
+    statement: balance_sheet
+    section: Non-current liabilities
+    order: 230
+    note: required
+    keywords: [deferred tax liability, deferred taxation]
+
+  # --- Current liabilities --------------------------------------------------
+  - code: BS.CL.TRADE_PAYABLES
+    name: Trade and other payables
+    element: liability
+    statement: balance_sheet
+    section: Current liabilities
+    order: 300
+    note: required
+    keywords: [trade creditors, accounts payable, sundry creditors, vendor payable, accrued expenses, other payables, bills payable, creditors for goods, salaries payable, audit fee payable]
+
+  - code: BS.CL.SHORT_TERM_BORROWING
+    name: Short term borrowings
+    element: liability
+    statement: balance_sheet
+    section: Current liabilities
+    order: 310
+    note: required
+    keywords: [running finance, bank overdraft, short term loan, cash finance, short term borrowing]
+
+  - code: BS.CL.ACCRUED_MARKUP
+    name: Accrued mark-up
+    element: liability
+    statement: balance_sheet
+    section: Current liabilities
+    order: 320
+    keywords: [accrued markup, accrued interest, interest payable, markup payable, markup accrued, finance cost payable, accrued finance cost, markup accrued payable, sood payable]
+
+  - code: BS.CL.CURRENT_PORTION
+    name: Current portion of non-current liabilities
+    element: liability
+    statement: balance_sheet
+    section: Current liabilities
+    order: 330
+    keywords: [current portion of long term financing, current maturity of lease]
+
+  - code: BS.CL.TAX_PAYABLE
+    name: Provision for taxation
+    element: liability
+    statement: balance_sheet
+    section: Current liabilities
+    order: 340
+    keywords: [provision for taxation, income tax payable, tax provision, provision for income tax]
+    flip_to: BS.CA.TAX_REFUNDABLE
+
+  - code: BS.CL.WHT_PAYABLE
+    name: Withholding tax payable
+    element: liability
+    statement: balance_sheet
+    section: Current liabilities
+    order: 345
+    keywords: [withholding tax payable, wht payable, tax deducted at source, sales tax payable, output tax]
+
+  - code: BS.CL.UNCLAIMED_DIVIDEND
+    name: Unclaimed dividend
+    element: liability
+    statement: balance_sheet
+    section: Current liabilities
+    order: 350
+    keywords: [unclaimed dividend, dividend payable]
+
+  # --- Non-current assets ---------------------------------------------------
+  - code: BS.NCA.PPE
+    name: Property, plant and equipment
+    element: asset
+    statement: balance_sheet
+    section: Non-current assets
+    order: 400
+    note: required
+    note_kind: fixed_asset_schedule
+    keywords: [land, building, plant and machinery, furniture and fixtures, office equipment, vehicles, motor vehicle, computer equipment, fixed assets, leasehold improvements, freehold land, tools and dies]
+
+  - code: BS.NCA.ACC_DEP
+    name: Accumulated depreciation
+    element: asset
+    statement: balance_sheet
+    section: Non-current assets
+    order: 405
+    contra: true
+    rolls_into: BS.NCA.PPE
+    keywords: [accumulated depreciation, provision for depreciation, allowance for depreciation, less accumulated]
+
+  - code: BS.NCA.INTANGIBLE
+    name: Intangible assets
+    element: asset
+    statement: balance_sheet
+    section: Non-current assets
+    order: 410
+    note: required
+    keywords: [intangible assets, goodwill, software licence, computer software, trademark, patent]
+
+  - code: BS.NCA.LT_INVESTMENT
+    name: Long term investments
+    element: asset
+    statement: balance_sheet
+    section: Non-current assets
+    order: 420
+    note: required
+    keywords: [long term investment, investment in subsidiary, investment in associate, investment property]
+
+  - code: BS.NCA.LT_DEPOSITS
+    name: Long term deposits and prepayments
+    element: asset
+    statement: balance_sheet
+    section: Non-current assets
+    order: 430
+    keywords: [long term deposits, security deposit, utility deposit, long term prepayments, long term deposit]
+
+  # --- Current assets -------------------------------------------------------
+  - code: BS.CA.STORES
+    name: Stores, spare parts and loose tools
+    element: asset
+    statement: balance_sheet
+    section: Current assets
+    order: 500
+    note: required
+    keywords: [stores, spare parts, loose tools, consumables]
+
+  - code: BS.CA.STOCK
+    name: Stock in trade
+    element: asset
+    statement: balance_sheet
+    section: Current assets
+    order: 510
+    note: required
+    keywords: [stock in trade, inventory, closing stock, finished goods, raw material, work in process, goods in transit, godown stock, maal stock, godown maal, bachta maal, maal inventory]
+
+  - code: BS.CA.TRADE_DEBTS
+    name: Trade debts
+    element: asset
+    statement: balance_sheet
+    section: Current assets
+    order: 520
+    note: required
+    keywords: [trade debtors, accounts receivable, sundry debtors, customer receivable, bills receivable, trade receivables, amounts due from customers, party ledger, udhaar maal, udhaar, banam, khata udhaar, grahak udhaar, lena maal, lenay dar]
+    flip_to: BS.CL.TRADE_PAYABLES
+
+  - code: BS.CA.PROV_DOUBTFUL
+    name: Provision for doubtful debts
+    element: asset
+    statement: balance_sheet
+    section: Current assets
+    order: 525
+    contra: true
+    rolls_into: BS.CA.TRADE_DEBTS
+    keywords: [provision for doubtful debts, allowance for expected credit losses, bad debt provision]
+
+  - code: BS.CA.ADVANCES
+    name: Advances, deposits, prepayments and other receivables
+    element: asset
+    statement: balance_sheet
+    section: Current assets
+    order: 530
+    note: required
+    keywords: [advance to supplier, prepaid expenses, prepaid insurance, prepaid rent, staff advance, other receivable, accrued income, margin deposit, security deposit, advance to, prepaid]
+
+  - code: BS.CA.ST_INVESTMENT
+    name: Short term investments
+    element: asset
+    statement: balance_sheet
+    section: Current assets
+    order: 540
+    keywords: [short term investment, term deposit receipt, tdr, treasury bills, mutual fund units, short term deposit]
+
+  - code: BS.CA.TAX_REFUNDABLE
+    name: Taxation - net
+    element: asset
+    statement: balance_sheet
+    section: Current assets
+    order: 550
+    keywords: [advance tax, income tax refundable, tax receivable, input tax, sales tax refundable, advance income tax, tax refundable, wht kata hua, tax katoti, advance tax kata, fbr advance tax]
+    flip_to: BS.CL.TAX_PAYABLE
+
+  - code: BS.CA.CASH
+    name: Cash and bank balances
+    element: asset
+    statement: balance_sheet
+    section: Current assets
+    order: 560
+    note: required
+    keywords: [cash in hand, petty cash, cash at bank, bank current account, bank saving account, cash and cash equivalents, bank balance, current account, saving account, wasooli cash, dukan cash box, rokad, galla, naqad, wasooli, jama cash, cash counter]
+    flip_to: BS.CL.SHORT_TERM_BORROWING
+
+  # --- Profit and loss ------------------------------------------------------
+  - code: PL.REVENUE
+    name: Revenue from contracts with customers
+    element: income
+    statement: profit_and_loss
+    section: Revenue
+    order: 600
+    note: required
+    keywords: [sales, turnover, revenue, service income, export sales, local sales, job work income]
+
+  - code: PL.SALES_RETURN
+    name: Sales returns and discounts
+    element: income
+    statement: profit_and_loss
+    section: Revenue
+    order: 605
+    contra: true
+    rolls_into: PL.REVENUE
+    keywords: [sales return, sales discount, trade discount allowed, sales tax on turnover, discount allowed]
+
+  - code: PL.COST_OF_SALES
+    name: Cost of sales
+    element: expense
+    statement: profit_and_loss
+    section: Cost of sales
+    order: 610
+    note: required
+    keywords: [cost of sales, cost of goods sold, purchases, direct wages, factory overhead, carriage inward, manufacturing expense, factory wages, opening stock, power and fuel, purchases of raw material, raw material purchases, maal kharidi, kham maal, kharidi maal, maal purchase]
+
+  - code: PL.DISTRIBUTION
+    name: Distribution cost
+    element: expense
+    statement: profit_and_loss
+    section: Operating expenses
+    order: 620
+    note: required
+    keywords: [selling expense, distribution cost, advertising, sales commission, freight outward, carriage outward, marketing expense, advertisement, publicity, commission to salesmen]
+
+  - code: PL.ADMIN
+    name: Administrative expenses
+    element: expense
+    statement: profit_and_loss
+    section: Operating expenses
+    order: 630
+    note: required
+    keywords: [salaries and wages, rent expense, utilities, electricity, telephone, printing and stationery, legal and professional charges, audit fee, auditors remuneration, repair and maintenance, depreciation expense, insurance expense, office expense, travelling and conveyance, entertainment, vehicle running, rent rates and taxes, bijli bill, kiraya, dukaan kiraya, mulazmeen ki tankhwah, tankhwah, kharacha gaadi, kharacha, dukan kharcha]
+
+  - code: PL.OTHER_EXPENSE
+    name: Other operating expenses
+    element: expense
+    statement: profit_and_loss
+    section: Operating expenses
+    order: 640
+    keywords: [donation, workers profit participation fund, wppf, wwf, bad debts written off, exchange loss, loss on disposal]
+
+  - code: PL.OTHER_INCOME
+    name: Other income
+    element: income
+    statement: profit_and_loss
+    section: Other income
+    order: 650
+    note: required
+    keywords: [other income, profit on deposits, rental income, scrap sales, gain on disposal, exchange gain, commission income, munafa bank pls, munafa bank, bank munafa, aamdani dukan, digar aamad]
+
+  - code: PL.FINANCE_COST
+    name: Finance cost
+    element: expense
+    statement: profit_and_loss
+    section: Finance cost
+    order: 660
+    note: required
+    keywords: [markup expense, interest expense, bank charges, finance cost, lease finance charges, loan processing fee, markup on]
+
+  - code: PL.TAXATION
+    name: Taxation
+    element: expense
+    statement: profit_and_loss
+    section: Taxation
+    order: 670
+    note: required
+    keywords: [income tax expense, current taxation, deferred tax charge, provision for tax expense, minimum tax, current tax charge, tax expense]

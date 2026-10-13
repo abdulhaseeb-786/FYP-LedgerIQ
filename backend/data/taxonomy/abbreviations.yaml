@@ -1,0 +1,151 @@
+# Abbreviations that turn up in real charts of accounts. Expanded before
+# matching, because a chart written by a bookkeeper in a hurry is the normal
+# case, not the exception.
+#
+# Keys are matched on whole tokens only, after punctuation has been stripped,
+# so "a/c" arrives here as the two tokens "a" and "c" and is handled by the
+# multi-token section below.
+
+tokens:
+  ac: account
+  acc: account
+  acct: account
+  accum: accumulated
+  adj: adjustment
+  admin: administrative
+  advt: advertising
+  amt: amount
+  bal: balance
+  chq: cheque
+  cr: credit
+  ctc: contract
+  dep: depreciation
+  depn: depreciation
+  dept: department
+  dr: debit
+  elect: electricity
+  emp: employee
+  eqpt: equipment
+  equip: equipment
+  exp: expense
+  fixt: fixtures
+  furn: furniture
+  gen: general
+  hq: headquarters
+  ins: insurance
+  int: interest
+  inv: invoice
+  ledg: ledger
+  liab: liability
+  mach: machinery
+  maint: maintenance
+  mgmt: management
+  misc: miscellaneous
+  mkt: marketing
+  pkg: packing
+  ppe: property plant equipment
+  prov: provision
+  pur: purchases
+  purch: purchases
+  rec: receivable
+  recv: receivable
+  reimb: reimbursement
+  rem: remuneration
+  rev: revenue
+  sal: salaries
+  stat: stationery
+  tel: telephone
+  tpt: transport
+  util: utilities
+  veh: vehicle
+  wht: withholding tax
+  wip: work in process
+  bijli: electricity
+  kiraya: rent
+  dukaan: rent
+  dukan: rent
+  tankhwah: salaries
+  tankhah: salaries
+  mulazmeen: employees
+  kharacha: expenses
+  kharach: expenses
+  rokad: cash
+  wasooli: cash
+  galla: cash
+  naqad: cash
+  udhaar: receivable
+  udhar: receivable
+  grahak: customer
+  maal: stock
+  godown: stores
+  bikri: sales
+  farokht: sales
+  aamad: revenue
+  aamdani: income
+  munafa: income
+  sood: interest
+  qarza: loan
+  sarmaya: capital
+  دکان: rent
+  کرایہ: rent
+  بجلی: electricity
+  بل: bill
+  تنخواہ: salaries
+  ملازمین: employees
+  خرچہ: expenses
+  روکڑ: cash
+  وصولی: cash
+  گلہ: cash
+  نقد: cash
+  ادھار: receivable
+  گاہک: customer
+  مال: stock
+  گودام: stores
+  فروخت: sales
+  آمدنی: income
+  منافع: income
+  سود: interest
+  قرضہ: loan
+  سرمایہ: capital
+  بینک: bank
+  ٹیکس: tax
+
+# Sequences that only make sense together. Applied before single-token
+# expansion, longest first.
+phrases:
+  "a c": account
+  "p l": profit and loss
+  "b s": balance sheet
+  "t b": trial balance
+  "s t": short term
+  "l t": long term
+  "w i p": work in process
+  "o s": outstanding
+  "finance cost payable": "accrued markup"
+  "purchases of raw material": "cost of sales"
+  "syndicated term loan": "long term financing"
+  "dukaan kiraya": "rent expense"
+  "dukan kiraya": "rent expense"
+  "bijli bill": "electricity expense"
+  "mulazmeen ki tankhwah": "salaries and wages"
+  "wasooli cash": "cash in hand"
+  "dukan cash box": "cash in hand"
+  "udhaar maal": "trade debtors"
+  "maal kharidi": "cost of sales"
+  "kharacha gaadi": "vehicle running"
+  "munafa bank": "profit on deposits"
+  "bank munafa": "profit on deposits"
+  "qarza bank muddat e daraz": "long term financing"
+  "wht kata hua": "tax refundable"
+  "دکان کرایہ": "rent expense"
+  "بجلی بل": "electricity expense"
+  "بجلی کا بل": "electricity expense"
+  "ملازمین کی تنخواہ": "salaries and wages"
+  "وصولی کیش": "cash in hand"
+  "ادھار مال": "trade debtors"
+  "مال خریدی": "cost of sales"
+  "خرچہ گاڑی": "vehicle running"
+  "بینک منافع": "profit on deposits"
+  "طویل مدتی قرضہ": "long term financing"
+  "ٹیکس کٹوتی": "tax refundable"
+

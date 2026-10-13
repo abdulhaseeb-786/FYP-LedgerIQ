@@ -1,0 +1,111 @@
+# Statutory tax rates, as data rather than as code.
+#
+# Rates change with every Finance Act, and a rate compiled into a release is a
+# rate that is wrong by the following July. Every entry is therefore effective
+# dated, and the engine resolves the rate applicable on the transaction date
+# rather than the rate applicable today. That is also what makes a prior period
+# re-computation possible at all.
+#
+# `active` and `inactive` refer to the Active Taxpayer List. A payee not on the
+# list at the time of payment suffers the higher rate, and failing to apply it
+# is the single most common withholding exposure found on an audit.
+#
+# VERIFY BEFORE FILING. These are the rates as understood at the version date
+# below; they are a starting configuration for the engine, not tax advice, and
+# the engagement partner signs off the rate table for each client.
+
+jurisdiction: Pakistan
+authority: Federal Board of Revenue
+version: "2024-07-01"
+source: Income Tax Ordinance 2001 and Sales Tax Act 1990, as amended
+
+withholding:
+  - section: "153(1)(a)"
+    category: goods
+    description: Sale of goods
+    effective_from: 2024-07-01
+    rates:
+      company: { active: "5.0", inactive: "10.0" }
+      other: { active: "5.5", inactive: "11.0" }
+    # Aggregate payments to one payee below this in a tax year are exempt.
+    annual_threshold: "75000"
+
+  - section: "153(1)(b)"
+    category: services
+    description: Rendering of services
+    effective_from: 2024-07-01
+    rates:
+      company: { active: "9.0", inactive: "18.0" }
+      other: { active: "11.0", inactive: "22.0" }
+    annual_threshold: "30000"
+
+  - section: "153(1)(b) reduced"
+    category: services_reduced
+    description: Specified services taxed at the reduced rate
+    effective_from: 2024-07-01
+    rates:
+      company: { active: "4.0", inactive: "8.0" }
+      other: { active: "4.0", inactive: "8.0" }
+    annual_threshold: "30000"
+
+  - section: "153(1)(c)"
+    category: contracts
+    description: Execution of a contract
+    effective_from: 2024-07-01
+    rates:
+      company: { active: "7.5", inactive: "15.0" }
+      other: { active: "8.0", inactive: "16.0" }
+    annual_threshold: "0"
+
+  - section: "155"
+    category: rent
+    description: Rent of immovable property
+    effective_from: 2024-07-01
+    rates:
+      company: { active: "15.0", inactive: "30.0" }
+      other: { active: "15.0", inactive: "30.0" }
+    annual_threshold: "300000"
+
+  - section: "156"
+    category: commission
+    description: Brokerage and commission
+    effective_from: 2024-07-01
+    rates:
+      company: { active: "12.0", inactive: "24.0" }
+      other: { active: "12.0", inactive: "24.0" }
+    annual_threshold: "0"
+
+sales_tax:
+  - code: standard
+    description: Standard rate
+    effective_from: 2024-07-01
+    rate: "18.0"
+
+  - code: reduced
+    description: Reduced rate goods under the Eighth Schedule
+    effective_from: 2024-07-01
+    rate: "10.0"
+
+  - code: zero
+    description: Zero rated supplies
+    effective_from: 2024-07-01
+    rate: "0.0"
+
+  - code: exempt
+    description: Exempt supplies under the Sixth Schedule
+    effective_from: 2024-07-01
+    rate: "0.0"
+    claimable: false
+
+# Charged in addition to the standard rate on supplies to a person who is not
+# registered for sales tax.
+further_tax:
+  - effective_from: 2024-07-01
+    rate: "4.0"
+    applies_to_unregistered: true
+
+# Input tax is not claimable in full: the residual portion has to be carried
+# forward. Held here because the percentage has moved more than once.
+input_tax_limit:
+  - effective_from: 2024-07-01
+    percentage_of_output: "90.0"

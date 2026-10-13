@@ -1,0 +1,66 @@
+account_name,line_code,note
+Cash In Hand - Petty,BS.CA.CASH,common petty cash wording
+HBL Current A/C 1234-5,BS.CA.CASH,bank named not described
+Meezan Bank - Islamic Current,BS.CA.CASH,bank brand only
+Bills Receivable,BS.CA.TRADE_DEBTS,instrument not caption
+Sundry Debtors - Local,BS.CA.TRADE_DEBTS,legacy British wording
+Amounts Due From Customers,BS.CA.TRADE_DEBTS,paraphrase no shared token
+Party Ledger - Receivable,BS.CA.TRADE_DEBTS,south asian ledger idiom
+Godown Stock,BS.CA.STOCK,urdu-influenced warehouse term
+Finished Goods At Factory,BS.CA.STOCK,component of stock
+Raw Material Inventory,BS.CA.STOCK,us wording
+Consumables & Loose Tools,BS.CA.STORES,partial caption
+Security Deposit - K-Electric,BS.CA.ADVANCES,utility deposit
+Advance To Suppliers,BS.CA.ADVANCES,direction matters
+Prepaid Rent,BS.CA.ADVANCES,prepayment
+Income Tax Refundable,BS.CA.TAX_REFUNDABLE,refund side
+Advance Income Tax,BS.CA.TAX_REFUNDABLE,advance tax is an asset
+Building On Freehold Land,BS.NCA.PPE,ppe component
+Plant & Machinery At Cost,BS.NCA.PPE,at cost suffix
+Vehicles - Suzuki Bolan,BS.NCA.PPE,asset named by model
+Office Equipment & Computers,BS.NCA.PPE,ppe component
+Less: Accumulated Depn,BS.NCA.ACC_DEP,contra with a Less prefix
+Computer Software Licence,BS.NCA.INTANGIBLE,intangible
+Utility Deposits - Long Term,BS.NCA.LT_DEPOSITS,tenor qualifier
+Creditors For Goods,BS.CL.TRADE_PAYABLES,legacy wording
+Accounts Payable - Import,BS.CL.TRADE_PAYABLES,us wording
+Sundry Creditors & Accruals,BS.CL.TRADE_PAYABLES,combined caption
+Salaries Payable,BS.CL.TRADE_PAYABLES,accrual under other payables
+Audit Fee Payable,BS.CL.TRADE_PAYABLES,accrual
+Running Finance - HBL,BS.CL.SHORT_TERM_BORROWING,pakistani facility name
+Cash Finance Facility,BS.CL.SHORT_TERM_BORROWING,facility type
+Markup Accrued On Running Finance,BS.CL.ACCRUED_MARKUP,islamic-banking wording
+Provision For Income Tax,BS.CL.TAX_PAYABLE,provision side
+Tax Deducted At Source Payable,BS.CL.WHT_PAYABLE,wht by another name
+Sales Tax Payable,BS.CL.WHT_PAYABLE,indirect tax payable
+Directors Loan - Unsecured,BS.NCL.LONG_TERM_FINANCE,related party funding
+Term Finance From MCB,BS.NCL.LONG_TERM_FINANCE,facility wording
+Diminishing Musharakah Liability,BS.NCL.LEASE,islamic lease equivalent
+Ijarah Rentals Payable,BS.NCL.LEASE,islamic lease
+Staff Gratuity Fund,BS.NCL.DEFERRED_LIAB,employee benefit
+Leave Encashment Provision,BS.NCL.DEFERRED_LIAB,employee benefit
+Authorised Capital,BS.EQ.SHARE_CAPITAL,near-miss on share capital
+Proprietor Capital A/C,BS.EQ.SHARE_CAPITAL,sole trader idiom
+Profit & Loss Appropriation,BS.EQ.RETAINED,appropriation account
+Surplus On Revaluation Of Land,BS.EQ.REVAL_SURPLUS,revaluation
+Local Sales - Taxable,PL.REVENUE,tax status suffix
+Export Sales,PL.REVENUE,revenue stream
+Job Work Income,PL.REVENUE,service revenue
+Discount Allowed To Customers,PL.SALES_RETURN,contra revenue
+Opening Stock Consumed,PL.COST_OF_SALES,cost component
+Factory Wages,PL.COST_OF_SALES,direct labour
+Carriage Inward,PL.COST_OF_SALES,inward is cost of sales
+Freight Outward,PL.DISTRIBUTION,outward is distribution
+Advertisement & Publicity,PL.DISTRIBUTION,selling cost
+Salesmen Commission,PL.DISTRIBUTION,selling cost
+Printing & Stationery,PL.ADMIN,admin overhead
+Legal & Professional Charges,PL.ADMIN,admin overhead
+Entertainment Expenses,PL.ADMIN,admin overhead
+Vehicle Running & Maintenance,PL.ADMIN,admin overhead
+Bank Charges & Commission,PL.FINANCE_COST,finance cost not admin
+Markup On Short Term Borrowing,PL.FINANCE_COST,finance cost
+Exchange Loss On Import,PL.OTHER_EXPENSE,other operating
+Donation & Charity,PL.OTHER_EXPENSE,other operating
+Scrap Sales,PL.OTHER_INCOME,incidental income
+Profit On Bank Deposits,PL.OTHER_INCOME,islamic wording for interest
+Current Tax Charge For The Year,PL.TAXATION,tax charge
