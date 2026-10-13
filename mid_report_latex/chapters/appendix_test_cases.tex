@@ -1,0 +1,40 @@
+\chapter{Detailed Test Cases and Verification Runs}
+\label{app:test_cases}
+
+Table \ref{tab:detailed_test_cases} provides representative detailed test cases executed during the automated test suite.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Representative Automated Test Cases}
+\label{tab:detailed_test_cases}
+\begin{tabular}{|p{1.5cm}|p{3.5cm}|p{4.5cm}|p{3cm}|p{1.2cm}|}
+\hline
+\textbf{Test ID} & \textbf{Module / Function} & \textbf{Input / Conditions} & \textbf{Expected Output} & \textbf{Status} \\
+\hline
+\textbf{TC-01} & Money Decimal Fixed-Point & Addition of $0.10$ and $0.20$ & Exactly `0.30` (No floating-point error) & PASS \\
+\hline
+\textbf{TC-02} & Invariant Parity Check & Clean trial balance with equal debits and credits & `model.is_clean == True`, `violations == []` & PASS \\
+\hline
+\textbf{TC-03} & Subtotal Row Lock & Ingested TB containing printed subtotal row 1299 & Subtotal excluded from parity sum & PASS \\
+\hline
+\textbf{TC-04} & MILP Error Localiser & Trade Debtors misread as 34,000 instead of 84,000 & Plan isolates Row 1; repairs to 84,000.00 & PASS \\
+\hline
+\textbf{TC-05} & Ambiguity Reporting & Both detail and subtotal misread consistently & System returns `is_ambiguous == True` & PASS \\
+\hline
+\textbf{TC-06} & Lexical COA Match & Account ``Rokad Galla Cash Box'' & Classifies to `BS.CA.CASH` & PASS \\
+\hline
+\textbf{TC-07} & Adjustments DAG & Circular dependency between adjustments & Raises `CycleDetected` error & PASS \\
+\hline
+\textbf{TC-08} & Bank Recon Matcher & Cheque 88123 clearing 3 days after cash book date & Groups into matched cluster with 0 residual & PASS \\
+\hline
+\textbf{TC-09} & FBR WHT Review & Non-filer vendor payment of PKR 500,000 & Flags non-filer penalty withholding rate & PASS \\
+\hline
+\textbf{TC-10} & Three-Way Match & 60 cartons ordered vs 1,440 pieces invoiced & Converts UOM; reports `MATCHED` verdict & PASS \\
+\hline
+\textbf{TC-11} & Benford Sample Floor & Transaction population of $N = 40$ entries & Refuses test: `INSUFFICIENT_DATA` & PASS \\
+\hline
+\textbf{TC-12} & OpenXML Export & Statutory compiled statement pack & Generates `.xlsx` with live `=SUM()` formulas & PASS \\
+\hline
+\end{tabular}
+\end{table}

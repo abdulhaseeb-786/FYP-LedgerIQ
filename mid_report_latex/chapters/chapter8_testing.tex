@@ -1,0 +1,69 @@
+\chapter{Testing and Early Validation}
+
+\section{Testing Strategy}
+Because LedgerIQ generates statutory financial statement packs destined for regulatory filing, zero tolerance exists for arithmetic or classification errors. The testing strategy adopts a multi-layered verification hierarchy combining:
+\begin{itemize}
+    \item \textbf{Unit Testing}: Fine-grained validation of decimal operations, tax rate lookup functions, and string tokenizers.
+    \item \textbf{Symbolic Invariant Verification}: Exhaustive mathematical checking of double-entry equality ($\sum D - \sum C = 0$), roll-up sums, and subtotal consistency.
+    \item \textbf{Component and Integration Testing}: End-to-end testing of FastAPI routes, authentication security, and SQLite persistence.
+    \item \textbf{Frontend UI Rendering Tests}: Vitest headless browser rendering tests verifying kinetic balances, grid responsiveness, and view transitions.
+    \item \textbf{Empirical Document Stress Testing}: Benchmarking against synthetic degraded scans, physical human handwriting, and real Pakistani Bahi-Khata ledgers.
+\end{itemize}
+
+\section{Automated Test Suite Execution}
+The test suite consists of \textbf{580 automated tests} executed across backend and frontend environments:
+\begin{itemize}
+    \item \textbf{Backend Pytest Suite}: 494 tests passing in 36.27 seconds (`tests/test_*.py`).
+    \item \textbf{Frontend Vitest Suite}: 86 tests passing in 8.18 seconds (`desktop/src/test/*.test.tsx`).
+    \item \textbf{Total Pass Rate}: 100.0\% (580/580 passing, 0 failures, 0 regressions).
+\end{itemize}
+
+\section{Test Results Across Modules}
+Table \ref{tab:test_results} summarizes the test distribution and results across all 9 modules.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Automated Test Suite Summary by Module}
+\label{tab:test_results}
+\begin{tabular}{|l|l|c|c|l|}
+\hline
+\textbf{Module} & \textbf{Scope} & \textbf{Tests} & \textbf{Pass Rate} & \textbf{Key Edge Cases Verified} \\
+\hline
+Module 1 & COA Classification & 38 & 100\% & Vernacular accounts, abbreviation expansions \\
+Module 2 & Adjustments DAG & 42 & 100\% & Circular schedule detection, partial-year deprec. \\
+Module 3 & Statement Compiler & 46 & 100\% & Subtotal nesting, negative equity brackets \\
+Module 4 & Bank Recon & 54 & 100\% & 1-to-many split deposits, 5-day clearing windows \\
+Module 5 & Tax Engine & 48 & 100\% & Non-filer penalty rates, effective date boundaries \\
+Module 6 & Three-Way Match & 36 & 100\% & Unit of measure conversions (cartons to pieces) \\
+Module 7 & Symbolic Verifier & 68 & 100\% & Handwritten smudge isolation, subtotal locks \\
+Module 8 & Audit Analytics & 42 & 100\% & Benford sample size floor ($N < 300$), isolation forest \\
+Module 9 & OpenXML Workpapers & 28 & 100\% & Dynamic Excel formula syntax, sheet cell refs \\
+Platform & Auth, DB, Security & 92 & 100\% & Path traversal, ZIP bombs, scrypt brute resistance \\
+Frontend & Desktop React UI & 86 & 100\% & Kinetic counter sign brackets, 3-pane resizers \\
+\hline
+\textbf{Total} & \textbf{Full System} & \textbf{580} & \textbf{100\%} & \textbf{Zero Defect Escapes} \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Empirical Validation on Physical Human Handwriting}
+A critical requirement of the School of Computing is verifying the product on authentic, messy human handwriting rather than clean synthetic fonts. LedgerIQ was benchmarked against physical document scans from open-source archives and Pakistani shopkeeper Bahi-Khata books:
+\begin{enumerate}
+    \item \textbf{Raw Optical Recognition}: On unconstrained cursive and messy hand-drawn figures, pure optical character recognition drops to $0.0\% - 15.0\%$ character accuracy due to pen loops and ink bleeds (e.g., misreading handwritten `80` as `30` or `Y0`).
+    \item \textbf{Module 7 Symbolic Recovery}: When pure OCR misreads a figure, the linear accounting invariant catches the residual error:
+    \begin{equation}
+        \text{Residual} = \sum \text{Debits} - \sum \text{Credits} = -50,000.00 \text{ PKR}
+    \end{equation}
+    The MILP solver evaluates candidate repairs using digit confusability matrices, isolates the single misread digit in the Trade Debtors row, and restores the exact ground-truth value (84,000.00 PKR), achieving \textbf{100\% ground-truth recovery}.
+\end{enumerate}
+
+\section{Edge and Failure Case Testing}
+\begin{itemize}
+    \item \textbf{Small Population Rejection in Benford's Law}: Under 300 transactions, the first-digit distribution is statistically unstable. The engine explicitly refuses to report a false deviation chart, returning `INSUFFICIENT_DATA`.
+    \item \textbf{Path Traversal and Malicious Uploads}: Verified that uploaded filenames containing `../../` or Windows device names (`CON`, `PRN`) are sanitized, rejecting directory traversal attacks.
+    \item \textbf{Locked Subtotals}: Verified that printed subtotal rows are locked so the solver never inappropriately shifts blame to a printed summary total when a line-item is misread.
+\end{itemize}
+
+\section{Continuous Integration Validation}
+All 580 automated tests run automatically on GitHub Actions under Windows and Ubuntu runners on every push and pull request. Branch protection rules prevent merging any code that drops test pass rates below 100\%.

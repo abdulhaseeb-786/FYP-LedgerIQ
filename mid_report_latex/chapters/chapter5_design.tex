@@ -1,0 +1,92 @@
+\chapter{System Design and Architecture}
+
+\section{System Architecture}
+LedgerIQ adopts a decoupled, layered 4-tier desktop architecture designed for complete on-premises air-gapped isolation, depicted in Figure \ref{fig:system_architecture}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+    box/.style={draw, rectangle, rounded corners, minimum width=10cm, minimum height=1cm, align=center, fill=blue!5},
+    arr/.style={->, thick, >=stealth}
+]
+    \node[box, fill=purple!10] (ui) at (0, 4.5) {\textbf{Tier 1: Desktop Presentation Tier}\\React 18 + Vite + TypeScript + Tailwind CSS / Electron Shell};
+    \node[box, fill=teal!10] (api) at (0, 3.0) {\textbf{Tier 2: API \& Orchestration Tier}\\FastAPI Surface (43 Endpoints) + Loopback Binding ($127.0.0.1$)};
+    \node[box, fill=yellow!10] (core) at (0, 1.5) {\textbf{Tier 3: Neuro-Symbolic Domain Engine Tier}\\MILP Solver (PuLP) + DAG Adjustments + Set-Packing Recon + VLM Ingest};
+    \node[box, fill=orange!10] (data) at (0, 0.0) {\textbf{Tier 4: Persistence \& Workpaper Tier}\\Embedded SQLite (WAL Mode) + OpenXML (.xlsx) Live Formula Generator};
+
+    \draw[arr] (ui) -- (api) node[midway, right] {\footnotesize HTTP / REST};
+    \draw[arr] (api) -- (core) node[midway, right] {\footnotesize Python Domain Calls};
+    \draw[arr] (core) -- (data) node[midway, right] {\footnotesize SQLAlchemy ORM / openpyxl};
+\end{tikzpicture}
+\caption{LedgerIQ Layered 4-Tier Architecture}
+\label{fig:system_architecture}
+\end{figure}
+
+\section{Architectural Components}
+The system is decomposed into cleanly isolated components:
+\begin{itemize}
+    \item \textbf{Ingestion Pipeline (`ledgeriq/ingest`)}: Coordinates document intake across PDF text-layer extractors, openpyxl spreadsheet readers, and the quantized local vision backend. Outputs structured `TrialBalance` models with bounding box references.
+    \item \textbf{Symbolic Invariant Engine (`ledgeriq/verify`)}: Implements linear invariant checking and Mixed-Integer Linear Programming (MILP) error localization.
+    \item \textbf{Financial Compilation Engine (`ledgeriq/statements`, `ledgeriq/adjustments`)}: Executes topological adjustment sorting and compiles the balance sheet, profit and loss, and numbered notes tree.
+    \item \textbf{Substantive Audit Engines (`ledgeriq/recon`, `ledgeriq/tax`, `ledgeriq/analytics`)}: Independent engines for bank reconciliation, three-way matching, FBR tax review, and Benford's Law testing.
+\end{itemize}
+
+\section{Interfaces and Dependencies}
+Communication between the presentation tier (Electron/React) and the core engine (Python) occurs strictly across the local loopback interface via FastAPI. The backend refuses to bind external network interfaces, guaranteeing that financial data remains on the machine. Internal module boundaries communicate via immutable Python data structures (`TrialBalance`, `Pack`, `Entry`, `Finding`).
+
+\section{Architecture Decisions and Rationale (ADR)}
+\begin{enumerate}
+    \item \textbf{ADR-01: SQLite over PostgreSQL}: While the initial proposal contemplated PostgreSQL, evaluation during Iteration 1 demonstrated that a separate database daemon competed for the 4 GB RAM budget and created installer complexity on Windows. SQLite in Write-Ahead Logging (WAL) mode provides zero-latency local queries and requires no administrative setup.
+    \item \textbf{ADR-02: Scrypt over Argon2id}: Scrypt is part of the Python standard library, avoiding compiled C dependencies that frequently fail on Windows target environments with non-standard C runtimes.
+    \item \textbf{ADR-03: Opaque Tokens over Stateless JWTs}: JWTs cannot be revoked without maintaining a revocation list (re-introducing state). LedgerIQ uses cryptographically random session tokens whose SHA-256 hashes are stored in SQLite, allowing instant revocation when an engagement partner closes a session.
+\end{enumerate}
+
+\section{Design Evolution Since Proposal Defense}
+During the proposal defense, panel members raised three constructive questions regarding the initial proof of concept:
+\begin{itemize}
+    \item \textbf{Evolution 1 (Matching Algorithm)}: Replaced bipartite matching (Hungarian algorithm) with a combinatorial set-packing model. The Hungarian algorithm is strictly 1-to-1, whereas real bank reconciliations routinely feature 1-to-many transactions (e.g., one consolidated bank deposit representing multiple daily cash receipts).
+    \item \textbf{Evolution 2 (OCR Model Sizing)}: Clarified that the vision pipeline utilizes an optimized sub-billion parameter local model (running in 4-bit NormalFloat quantization) within a strict 2.2 GB VRAM design budget, replacing speculative 3B parameter proposals.
+    \item \textbf{Evolution 3 (Subtotal Invariant Isolation)}: Subtotal rows printed on source documents are explicitly flagged (`is_subtotal = True`) and excluded from double-entry parity calculations to prevent false balance violations, but retained to provide independent checks for error localization.
+\end{itemize}
+
+\section{Domain Model and Database Design}
+The relational schema is implemented in SQLite using SQLAlchemy ORM. Key entities include:
+\begin{itemize}
+    \item \textbf{Engagement}: Represents a client financial year (`id`, `client_name`, `period_label`, `stage`, `standard`).
+    \item \textbf{Document}: Holds ingested files and page metadata (`id`, `filename`, `content_hash`, `mime_type`).
+    \item \textbf{Account}: Represents individual lines in the client's chart of accounts (`code`, `name`, `unadjusted_balance`, `element`, `line_code`).
+    \item \textbf{AuditEvent}: Immutable append-only log capturing user actions, timestamps, and previous/new values for ISA 230 audit documentation.
+\end{itemize}
+
+\section{Process and Behavioral Design}
+Figure \ref{fig:sequence_diagram} illustrates the sequence of operations during source document ingestion, invariant checking, and error recovery.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.85, every node/.style={transform shape}]
+    % Lifelines
+    \node (user) at (0, 6) {\textbf{User (UI)}};
+    \node (api) at (3.5, 6) {\textbf{FastAPI}};
+    \node (ingest) at (7, 6) {\textbf{Ingest / OCR}};
+    \node (solver) at (10.5, 6) {\textbf{MILP Solver}};
+    \node (db) at (14, 6) {\textbf{SQLite DB}};
+
+    \draw[thick] (user) -- (0, 0);
+    \draw[thick] (api) -- (3.5, 0);
+    \draw[thick] (ingest) -- (7, 0);
+    \draw[thick] (solver) -- (10.5, 0);
+    \draw[thick] (db) -- (14, 0);
+
+    % Messages
+    \draw[->] (0, 5.2) -- (3.5, 5.2) node[midway, above] {\footnotesize Upload Scan};
+    \draw[->] (3.5, 4.6) -- (7, 4.6) node[midway, above] {\footnotesize Extract Table};
+    \draw[->] (7, 4.0) -- (10.5, 4.0) node[midway, above] {\footnotesize Check Parity};
+    \node at (10.5, 3.5) [draw, fill=red!10, text width=2.8cm, align=center] {\footnotesize Parity Violation ($\Delta \ne 0$)};
+    \draw[->] (10.5, 2.7) -- (10.5, 2.1) node[midway, right] {\footnotesize Solve MILP Repairs};
+    \draw[->] (10.5, 1.6) -- (3.5, 1.6) node[midway, above] {\footnotesize Repair Candidates};
+    \draw[->] (3.5, 1.0) -- (14, 1.0) node[midway, above] {\footnotesize Persist Accounts};
+    \draw[->] (3.5, 0.4) -- (0, 0.4) node[midway, above] {\footnotesize Render Grid + Fault Highlight};
+\end{tikzpicture}
+\caption{Ingestion, Verification, and Error Localisation Sequence}
+\label{fig:sequence_diagram}
+\end{figure}

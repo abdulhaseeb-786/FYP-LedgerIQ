@@ -1,0 +1,72 @@
+\chapter{Iteration Plan and Work Breakdown}
+
+\section{Development Methodology}
+LedgerIQ is developed using an Agile Iterative and Incremental engineering methodology, structured around strict two-week sprint cycles. Because financial compilation systems require absolute mathematical verifiability, each sprint enforces a Test-Driven Development (TDD) workflow: all regulatory invariants, tax thresholds, and double-entry parity rules are written as formal automated tests before implementation code is committed.
+
+\section{Work Breakdown Structure (WBS)}
+The project is decomposed into five primary work packages across the two-semester timeline:
+\begin{itemize}
+    \item \textbf{WP 1: Core Financial Modeling \& Invariant Solver}: Double-entry ledger models, SECP Fifth Schedule taxonomy, fixed-point decimal arithmetic, and the MILP symbolic verifier.
+    \item \textbf{WP 2: Ingestion \& Document Processing}: PDF text extraction, spreadsheet tabulators, local vision model integration, and document table segmenters.
+    \item \textbf{WP 3: Substantive Audit Review Modules}: Combinatorial bank reconciliation, 3-way procurement matching, FBR withholding tax engine, and Benford's Law analytics.
+    \item \textbf{WP 4: Desktop User Interface \& Visualization}: Electron shell, 3-pane responsive React workspace, real-time bounding box inspector, and audit navigation.
+    \item \textbf{WP 5: Packaging, CI/CD \& ISA 230 Workpaper Generator}: OpenXML dynamic formula generation, automated GitHub Actions pipelines, and standalone PyInstaller/Electron bundling.
+\end{itemize}
+
+\section{Iteration 1 Plan (Proposal Defense to FYP-1 Mid)}
+The objective of Iteration 1 was to transition from the initial proposal technical spike into a fully functional, integrated core engine demonstrated through an interactive desktop interface. Table \ref{tab:iteration1_plan} outlines the completed iteration deliverables.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Iteration 1 Deliverables and Verification Milestone}
+\label{tab:iteration1_plan}
+\begin{tabular}{|p{3cm}|p{6cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Work Item} & \textbf{Scope \& Key Features} & \textbf{Assigned Member} & \textbf{Status} \\
+\hline
+\textbf{Core Symbolic Engine} & MILP error localization, invariant set checking, trial balance parity & Baqir Raza & Completed (100\%) \\
+\hline
+\textbf{Statutory Compiler} & SECP 5th Schedule taxonomy, statement compiler, numbered notes tree & Abdul Haseeb & Completed (100\%) \\
+\hline
+\textbf{Audit Review Engines} & Bank recon set-packing, FBR tax review, Benford's Law testing & Javeria Rahman & Completed (100\%) \\
+\hline
+\textbf{Interactive Desktop} & 3-pane React/Vite workspace, bottom dock, live balance roll-ups & Shared & Completed (100\%) \\
+\hline
+\textbf{CI/CD Pipeline} & GitHub Actions automated testing, multi-platform test runners & Baqir Raza & Completed (100\%) \\
+\hline
+\textbf{Workpaper Generation} & Dynamic OpenXML generation with live Excel formulas & Abdul Haseeb & Completed (100\%) \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Iteration 2 Plan (FYP-1 Mid to FYP-1 Final)}
+The upcoming sprint goals for the second half of FYP-1 focus on hardening edge cases and multi-format document ingestion:
+\begin{itemize}
+    \item \textbf{Sprint 5 (Weeks 9--10)}: Refine fine-tuned weights for the 4-bit local vision model on Pakistani handwritten Urdu ledgers.
+    \item \textbf{Sprint 6 (Weeks 11--12)}: Multi-page document stitching and cross-page subtotal continuity tracking.
+    \item \textbf{Sprint 7 (Weeks 13--14)}: Comprehensive end-to-end stress testing on 10,000+ line transaction files and user acceptance testing with practicing accountants.
+\end{itemize}
+
+\section{FYP-2 High-Level Plan}
+In FYP-2, the product will transition from an engineering prototype to a commercial-grade, self-contained desktop distribution:
+\begin{itemize}
+    \item \textbf{Single-Binary Installer Packaging}: Bundling the Python virtual runtime, PyTorch model checkpoints, and Electron executable into an air-gapped Windows installer.
+    \item \textbf{Hardware Acceleration Optimization}: Quantization targeting TensorRT and ONNX Runtime for sub-second inference on low-spec consumer GPUs.
+    \item \textbf{Enterprise Cryptographic Licensing}: Offline Ed25519 asymmetric signature verification for enterprise licensing.
+\end{itemize}
+
+\section{Resource and Schedule Management}
+Development resources are strictly maintained locally:
+\begin{itemize}
+    \item \textbf{Hardware Testbed}: Workstation with AMD Ryzen 7 / Intel Core i7, 32GB RAM, NVIDIA RTX 3060 (12GB VRAM), and laptop testbed with Intel Core i5, 16GB RAM, NVIDIA GTX 1650 (4GB VRAM).
+    \item \textbf{Tooling}: Python 3.12 (FastAPI, SQLAlchemy, PuLP, scikit-learn, openpyxl), TypeScript / React 18, Vite, Electron 33, Vitest, and Pytest.
+\end{itemize}
+
+\section{Team Responsibilities and Ownership}
+The technical responsibilities among group members are clearly partitioned to ensure verifiable individual contribution:
+\begin{itemize}
+    \item \textbf{Baqir Raza (23I-0098)}: Lead architect for Module 7 (Vision Ingestion \& MILP Symbolic Invariant Engine), Module 6 (Three-Way Matcher), and Module 9 (Dynamic Excel Workpapers). Lead DevOps for GitHub CI/CD automation.
+    \item \textbf{Abdul Haseeb (23I-0132)}: Lead architect for Module 1 (COA Taxonomy \& Lexical/Embedding Matcher), Module 2 (Year-End Adjustments DAG), and Module 3 (Statutory Financial Statement \& Notes Compiler).
+    \item \textbf{Javeria Rahman (23I-0137)}: Lead architect for Module 4 (Combinatorial Bank Reconciliation), Module 5 (Pakistani Tax Review Engine), and Module 8 (Audit Analytics \& Benford's Law).
+\end{itemize}

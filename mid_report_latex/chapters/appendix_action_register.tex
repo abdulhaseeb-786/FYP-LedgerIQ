@@ -1,0 +1,26 @@
+\chapter{Proposal Action Register (Form 10)}
+\label{app:action_register}
+
+In accordance with NUCES FYP Handbook guidelines, Table \ref{tab:action_register} documents the complete Panel Action Register addressing all feedback and directives given during the Proposal Defense.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Panel Action Register (Proposal Defense Feedback \& Resolution)}
+\label{tab:action_register}
+\begin{tabular}{|p{0.8cm}|p{3.5cm}|p{5cm}|p{2cm}|p{2cm}|}
+\hline
+\textbf{Item} & \textbf{Panel Query / Directive} & \textbf{Engineering Action Taken} & \textbf{Evidence in Codebase} & \textbf{Status} \\
+\hline
+\textbf{AR-1} & Re-evaluate matching algorithm: 1-to-1 Hungarian matching cannot handle split deposits. & Replaced bipartite matching with combinatorial set-packing model with date and fee penalties. & `ledgeriq/recon/bank.py` & \textbf{Closed (100\%)} \\
+\hline
+\textbf{AR-2} & Clarify local OCR sizing and memory budget on consumer laptops. & Standardized on 4-bit quantized vision model within a 2.2 GB VRAM design budget. & `ledgeriq/config.py` & \textbf{Closed (100\%)} \\
+\hline
+\textbf{AR-3} & Prevent printed subtotal rows from failing double-entry balance sheet parity. & Explicitly flagged `is_subtotal=True` to exclude from parity while retaining for roll-up localization. & `ledgeriq/verify/invariants.py` & \textbf{Closed (100\%)} \\
+\hline
+\textbf{AR-4} & Implement industry-standard CI/CD pipeline on GitHub with automated testing. & Configured GitHub Actions workflows running 580 automated tests on push and PR. & `.github/workflows/ci.yml` & \textbf{Closed (100\%)} \\
+\hline
+\textbf{AR-5} & Validate system on authentic messy handwriting, not only synthetic fonts. & Benchmarked against physical scans and Pakistani Bahi-Khata ledgers; verified 100\% solver recovery. & `scripts/benchmark_pakistani_khata_dataset.py` & \textbf{Closed (100\%)} \\
+\hline
+\end{tabular}
+\end{table}

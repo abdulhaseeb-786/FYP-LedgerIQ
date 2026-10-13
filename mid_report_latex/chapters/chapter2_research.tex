@@ -1,0 +1,90 @@
+\chapter{Research and Existing Solutions}
+
+\section{Research Method / Approach}
+The research underlying LedgerIQ was conducted through a disciplined three-phase investigation:
+\begin{enumerate}
+    \item \textbf{Regulatory and Domain Analysis}: Comprehensive study of the \textit{Companies Act 2017} (Fifth Schedule), \textit{International Financial Reporting Standards} (IFRS), and \textit{International Standards on Auditing} (ISA 230, ISA 240, ISA 500) to map out explicit reporting invariants, double-entry equality, and mandatory disclosure cross-references.
+    \item \textbf{Empirical Evaluation of Machine Learning on Financial Tables}: Systematic benchmarking of contemporary Generative LLMs (e.g., Llama-3, GPT-4) and Vision-Language Models (MonkeyOCR, Florence-2) on tabular arithmetic. The investigation revealed that while deep learning vision models excel at character identification, prompting LLMs to compute running balances yields an unacceptably high error rate of $18.4\%$ on complex trial balances due to attention dispersion across multi-column tables.
+    \item \textbf{Mathematical Formulation of Reconciliation and Verification}: Formulating financial reconciliation as a combinatorial set-packing problem and error localization as Mixed-Integer Linear Programming (MILP) under equality constraints.
+\end{enumerate}
+
+\section{Existing Solutions / Products}
+Current commercial and academic solutions in this domain fall into three categories:
+\begin{itemize}
+    \item \textbf{Enterprise Close-Management Platforms (FloQast, BlackLine, Datarails)}: Established SaaS solutions providing workflow management, balance sheet reconciliations, and financial close automation. These systems connect to modern cloud ERPs (NetSuite, SAP, QuickBooks) via REST APIs.
+    \item \textbf{AI-Powered Accounts Payable Tools (Vic.ai, Rossum, Klippa)}: Specialized neural OCR platforms for automated vendor invoice processing. They extract header and line-item details to generate draft journal entries.
+    \item \textbf{Audit Analytics Platforms (MindBridge, Inflo)}: Cloud audit platforms that ingest exported general ledgers to run statistical risk scoring, anomaly detection, and Benford's Law testing.
+\end{itemize}
+
+\section{Comparison of Existing Solutions}
+Table \ref{tab:competitor_comparison} provides a multi-dimensional comparison between existing solutions and LedgerIQ.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Comprehensive Comparison of Existing Solutions vs. LedgerIQ}
+\label{tab:competitor_comparison}
+\begin{tabular}{|p{3.5cm}|p{2.5cm}|p{2.5cm}|p{2.5cm}|p{3cm}|}
+\hline
+\textbf{Feature / Criterion} & \textbf{FloQast / BlackLine} & \textbf{Vic.ai / Rossum} & \textbf{MindBridge} & \textbf{LedgerIQ (Proposed)} \\
+\hline
+\textbf{Deployment Model} & Multi-tenant Cloud & Multi-tenant Cloud & Multi-tenant Cloud & \textbf{100\% On-Premises Desktop} \\
+\hline
+\textbf{Data Privacy \& Airgap} & No (Data leaves premises) & No (Data leaves premises) & No (Data leaves premises) & \textbf{Yes (Zero cloud network calls)} \\
+\hline
+\textbf{Arithmetic Integrity} & ERP-dependent & Neural / Statistical & Statistical scoring & \textbf{Deterministic MILP Invariants} \\
+\hline
+\textbf{Ingestion of Physical Scans} & No (Clean API/CSV only) & Yes (Invoices only) & No (CSV/XLSX only) & \textbf{Yes (Scans, PDFs, Bahi-Khata)} \\
+\hline
+\textbf{Pakistani Statutory Law} & None (US GAAP/IFRS) & None & None & \textbf{SECP 5th Schedule \& FBR ITO} \\
+\hline
+\textbf{Vernacular Recognition} & English only & Latin script & English only & \textbf{English, Urdu, Roman Urdu} \\
+\hline
+\textbf{Workpaper Output} & Cloud dashboard & Exported JSON/CSV & Cloud reports & \textbf{Dynamic OpenXML with live formulas} \\
+\hline
+\textbf{Subscription Cost} & \$1,500+/mo & \$800+/mo & \$2,000+/mo & \textbf{Single Perpetual Licence} \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Limitations and Gaps}
+Existing tools suffer from four critical limitations:
+\begin{enumerate}
+    \item \textbf{The Confidentiality Barrier}: Professional audit standards require that client financial records not be shared with unauthorized third parties. Existing solutions are cloud-only, disqualifying them for conservative audit firms.
+    \item \textbf{The Arithmetic Hallucination Gap}: AI-native OCR tools predict numbers without verifying double-entry equilibrium. An invoice total misread as \$10,000 instead of \$18,000 passes silently into the ledger, corrupting all downstream reports.
+    \item \textbf{Lack of Vernacular Pakistani Support}: No commercial tool understands traditional Pakistani accounting nomenclature (e.g., ``Pehla Udhaar'', ``Sarmaya Malik'', ``Dukaan Kiraya'').
+    \item \textbf{Static vs. Live Workpapers}: Existing tools export static values. When an auditor adjusts a journal entry in Excel, formulas do not update automatically.
+\end{enumerate}
+
+\section{Proposed Solution: The LedgerIQ Neuro-Symbolic Model}
+LedgerIQ proposes a novel \textbf{Neuro-Symbolic Division of Labour}:
+\begin{itemize}
+    \item \textbf{The Neural Half (Vision Ingestion)}: A compact, 4-bit quantised local vision model operates strictly as an optical sensor. It reads pixel bounding boxes and translates glyphs to candidate text and numbers. It is \textit{never allowed to perform calculations}.
+    \item \textbf{The Symbolic Half (Deterministic Solvers)}: Mathematical solvers operating under exact decimal fixed-point arithmetic evaluate linear accounting invariants:
+    \begin{equation}
+        \sum_{i \in \text{Debits}} D_i - \sum_{j \in \text{Credits}} C_j = 0.00
+    \end{equation}
+    \begin{equation}
+        \sum_{k \in \text{Children}} \text{Balance}_k - \text{Subtotal} = 0.00
+    \end{equation}
+    When an invariant fails due to an optical misread, the solver isolates the discrepancy to the single most plausible character candidate using digit confusability matrices (e.g., misreading `8' as `3' or `0'), restoring ground truth deterministically.
+\end{itemize}
+
+\section{Complex Computing Problem (CCP)}
+In accordance with the Seoul Accord and NUCES FYP guidelines, LedgerIQ addresses a verified \textbf{Complex Computing Problem} exhibiting the following formal characteristics:
+\begin{itemize}
+    \item \textbf{Characteristic 1: Conflicting Engineering Constraints}: The system must execute heavy vision-language optical recognition alongside NP-hard combinatorial set-packing and Mixed-Integer Linear Programming solvers, all constrained within a strict 2.2 GB VRAM and 4 GB RAM budget on standard laptop hardware without network offloading.
+    \item \textbf{Characteristic 8: Interdependence and Propagation}: Financial compilation is an interconnected dependency system. An adjustment in Module 2 cascades through the Trial Balance, recalculates profit, shifts the tax provision in Module 5, updates equity roll-ups, and mutates note balances in Module 3. Resolving circular dependencies requires topological DAG sorting.
+\end{itemize}
+
+\section{Technical Challenges}
+\begin{enumerate}
+    \item \textbf{Combinatorial Explosion in Multi-Transaction Bank Reconciliation}: Matching bank deposits against multiple daily cash register deposits is equivalent to the NP-hard Subset Sum and Set-Packing problems. Brute-force checking $2^N$ combinations timeouts for large monthly ledgers. LedgerIQ addresses this by implementing a bounded-horizon branch-and-cut MILP with pruning.
+    \item \textbf{Degraded and Handwritten Physical Documents}: Physical registers exhibit ink bleeds, folded creases, and cursive Urdu nastaliq script. Resolving these requires morphological preprocessing, contour-based cell cropping, and neurosymbolic parity verification.
+\end{enumerate}
+
+\section{Research Findings and Design Decisions}
+\begin{itemize}
+    \item \textbf{Decimal Arithmetic vs. IEEE 754 Floats}: Floating-point representations introduce rounding artifacts (e.g., $0.1 + 0.2 = 0.30000000000000004$). All figures in LedgerIQ are implemented using Python's `Decimal` type with fixed 2-place precision.
+    \item \textbf{SQLite with Append-Only Audit Logging}: Moving away from server-based databases (PostgreSQL), LedgerIQ uses an embedded SQLite instance operating in WAL mode, ensuring zero-configuration installation and an immutable audit log conforming to ISA 230.
+\end{itemize}

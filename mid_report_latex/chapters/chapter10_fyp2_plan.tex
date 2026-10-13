@@ -1,0 +1,47 @@
+\chapter{Remaining FYP Plan}
+
+\section{Remaining Scope and Modules}
+While the core functional accounting engine, desktop workspace, and review modules have achieved 100\% operational status at the FYP-1 Mid stage, the remaining work is divided between FYP-1 Final completion and FYP-2 deployment hardening:
+\begin{enumerate}
+    \item \textbf{FYP-1 Final Scope}:
+    \begin{itemize}
+        \item Multi-page table stitching and cross-page subtotal continuation tracking.
+        \item Expanded Urdu Nastaliq handwriting recognition fine-tuning.
+        \item Field pilot validation with two local practicing accounting firms in Islamabad/Rawalpindi.
+    \end{itemize}
+    \item \textbf{FYP-2 Production Scope}:
+    \begin{itemize}
+        \item \textbf{Single-Binary Packaging}: Bundling the entire Python runtime, PyTorch model checkpoint, and Electron shell into an air-gapped Windows installer.
+        \item \textbf{Hardware Optimization}: Quantizing the vision model for ONNX Runtime and TensorRT to ensure sub-500ms execution on standard laptops.
+        \item \textbf{Cryptographic Licensing}: Offline Ed25519 asymmetric signature licensing engine.
+    \end{itemize}
+\end{enumerate}
+
+\section{Remaining Iterations and Milestones}
+Table \ref{tab:remaining_timeline} outlines the tentative milestone timeline leading to the final year project defense.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{FYP-1 Final and FYP-2 Project Timeline}
+\label{tab:remaining_timeline}
+\begin{tabular}{|p{3cm}|p{7.5cm}|p{3cm}|}
+\hline
+\textbf{Milestone} & \textbf{Core Activities \& Deliverables} & \textbf{Target Date} \\
+\hline
+\textbf{FYP-1 Final} & Multi-page stitching, full 9-module defense, comprehensive FYP-1 Final Report & End of Semester 7 \\
+\hline
+\textbf{FYP-2 Mid} & Windows self-contained installer, ONNX Runtime acceleration, pilot user trials & Mid Semester 8 \\
+\hline
+\textbf{FYP-2 Final} & Standalone production release, commercial packaging, external panel defense & End of Semester 8 \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Expected Final Deliverables}
+The project will deliver:
+\begin{enumerate}
+    \item A single-click standalone Windows installer executable (`LedgerIQ-Setup.exe`).
+    \item Comprehensive technical documentation, ISA 230 compliance manual, and user operator guides.
+    \item Complete, well-documented source repository with automated CI/CD workflows and 100\% test pass rate.
+\end{enumerate}

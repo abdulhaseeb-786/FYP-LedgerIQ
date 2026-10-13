@@ -1,0 +1,126 @@
+\chapter{Software Requirements Specification}
+
+\section{User Interactions and Use Cases}
+LedgerIQ supports four primary user workflows:
+\begin{enumerate}
+    \item \textbf{UC-01 (Document Ingestion \& Extraction)}: User imports an unadjusted trial balance (scanned image, PDF, or spreadsheet); the system extracts tabular boundaries and presents extracted figures alongside bounding boxes.
+    \item \textbf{UC-02 (Interactive Chart of Accounts Review)}: User inspects automated statutory mappings, views taxonomy confidence scores, and re-maps edge accounts.
+    \item \textbf{UC-03 (Adjustments \& Schedule Execution)}: User attaches supporting fixed asset, prepayment, or accrual schedules; the system generates balanced double-entry adjusting entries.
+    \item \textbf{UC-04 (Statutory Statement Compilation \& Audit Sign-off)}: User reviews compiled Balance Sheet, Profit and Loss, and Notes, reviews audit analytics, and exports dynamic OpenXML workpapers.
+\end{enumerate}
+
+\section{Use Case Diagram}
+The primary actors and use case relationships are modeled in Figure \ref{fig:use_case_diagram}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.9, every node/.style={transform shape}]
+    % Actors
+    \node[draw, circle, minimum size=1cm] (preparer) at (-4, 2) {};
+    \node at (-4, 1.2) {Preparer};
+    \node[draw, circle, minimum size=1cm] (reviewer) at (-4, -2) {};
+    \node at (-4, -2.8) {Partner / Reviewer};
+
+    % Use Cases
+    \node[draw, ellipse, minimum width=3.5cm] (uc1) at (2, 3.5) {UC-01: Ingest Source Scans};
+    \node[draw, ellipse, minimum width=3.5cm] (uc2) at (2, 1.8) {UC-02: Map Chart of Accounts};
+    \node[draw, ellipse, minimum width=3.5cm] (uc3) at (2, 0.2) {UC-03: Execute Adjustments DAG};
+    \node[draw, ellipse, minimum width=3.5cm] (uc4) at (2, -1.4) {UC-04: Substantive Audit Tests};
+    \node[draw, ellipse, minimum width=3.5cm] (uc5) at (2, -3.0) {UC-05: Finalise Pack \& Sign-off};
+
+    % Connections
+    \draw (preparer.east) -- (uc1.west);
+    \draw (preparer.east) -- (uc2.west);
+    \draw (preparer.east) -- (uc3.west);
+    \draw (reviewer.east) -- (uc2.west);
+    \draw (reviewer.east) -- (uc4.west);
+    \draw (reviewer.east) -- (uc5.west);
+\end{tikzpicture}
+\caption{LedgerIQ Primary Use Case Diagram}
+\label{fig:use_case_diagram}
+\end{figure}
+
+\section{Functional Requirements (FRs)}
+Table \ref{tab:functional_requirements} defines the formal, numbered functional requirements implemented in LedgerIQ.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{System Functional Requirements}
+\label{tab:functional_requirements}
+\begin{tabular}{|p{1.8cm}|p{4.2cm}|p{8cm}|}
+\hline
+\textbf{Req. ID} & \textbf{Requirement Name} & \textbf{Detailed Specification} \\
+\hline
+\textbf{FR-01} & Ingest Document & System shall ingest PDF text, CSV, XLSX, and scanned image documents up to 50 MB without data loss. \\
+\hline
+\textbf{FR-02} & Bounding Box Mapping & System shall associate every extracted monetary cell with its document source coordinates $(x_0, y_0, x_1, y_1)$. \\
+\hline
+\textbf{FR-03} & Invariant Parity Check & System shall verify that the sum of debit balances equals credit balances with 0.00 delta. \\
+\hline
+\textbf{FR-04} & Symbolic Error Localiser & System shall formulate a MILP model to isolate and rank single or multiple cell misreads when parity fails. \\
+\hline
+\textbf{FR-05} & Taxonomy Classification & System shall map client accounts to SECP Fifth Schedule line codes with similarity scores. \\
+\hline
+\textbf{FR-06} & Adjustments DAG & System shall execute depreciation, prepayments, and accruals in topological order. \\
+\hline
+\textbf{FR-07} & Statement Compiler & System shall aggregate adjusted balances into Balance Sheet, Profit and Loss, and Notes. \\
+\hline
+\textbf{FR-08} & Bank Reconciliation & System shall match cash book and bank statement transactions using combinatorial set-packing. \\
+\hline
+\textbf{FR-09} & Three-Way Matcher & System shall reconcile line items across PO, GRN, and Invoices with UOM conversions. \\
+\hline
+\textbf{FR-10} & Statutory Tax Engine & System shall verify payments against ITO 2001 Section 153/155 and Sales Tax Act rates. \\
+\hline
+\textbf{FR-11} & Audit Analytics & System shall compute Benford's Law Mean Absolute Deviation (MAD) and Isolation Forest anomaly scores. \\
+\hline
+\textbf{FR-12} & Dynamic OpenXML Export & System shall generate an Excel workbook with live formulas ($=SUM()$, $=IF()$) linking all sheets. \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Non-Functional Requirements (NFRs)}
+\begin{itemize}
+    \item \textbf{NFR-01 (Reliability \& Exact Arithmetic)}: The system must enforce fixed-point arithmetic using 18-digit, 2-decimal-place numbers; no floating-point arithmetic is permitted.
+    \item \textbf{NFR-02 (Data Privacy \& Air-Gapping)}: Zero network packets shall leave the localhost loopback address ($127.0.0.1$) during any phase of execution.
+    \item \textbf{NFR-03 (Performance \& Latency)}: The symbolic verifier must solve parity and roll-up equations for a 500-line trial balance in under 500 milliseconds on CPU.
+    \item \textbf{NFR-04 (Hardware Budget)}: Memory consumption must remain below 2.2 GB of GPU VRAM (4-bit quantization) and 4 GB of total system RAM.
+    \item \textbf{NFR-05 (Auditability \& Immutability)}: All user edits, reclassifications, and sign-offs must be recorded in an append-only audit log conforming to ISA 230.
+    \item \textbf{NFR-06 (Security \& Access Control)}: Passwords must be hashed using scrypt ($N=2^{16}, r=8, p=1$) and session tokens stored exclusively as SHA-256 hashes.
+\end{itemize}
+
+\section{Acceptance Criteria}
+Each functional requirement is accompanied by testable acceptance criteria verified during iteration testing:
+\begin{itemize}
+    \item \textbf{AC-FR-03 (Parity Enforcement)}: Given an ingested trial balance with debits of PKR 7,900,000.00 and credits of PKR 7,900,000.00, the system must register `parity\_delta = 0.00` and unlock the compilation stage.
+    \item \textbf{AC-FR-04 (Symbolic Localiser)}: Given an intentional optical misread changing Trade Debtors from 84,000 to 34,000 on a sheet with a printed subtotal of 234,000, the MILP localiser must isolate Row 1 with $>90\%$ diagnostic confidence and propose the exact repair value of 84,000.00.
+    \item \textbf{AC-FR-08 (Bank Reconciliation)}: Given cash book cheque disbursements clearing 3 days later on the bank statement, the matcher must group them into a single matched cluster with zero residual variance.
+\end{itemize}
+
+\section{Requirements Traceability Matrix (RTM)}
+Table \ref{tab:rtm} documents the end-to-end traceability from requirements to modules and automated test cases.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Requirements Traceability Matrix (RTM)}
+\label{tab:rtm}
+\begin{tabular}{|l|l|l|l|}
+\hline
+\textbf{Req. ID} & \textbf{Module} & \textbf{Implementation File} & \textbf{Automated Test Suite} \\
+\hline
+FR-01 & Module 7 & `ledgeriq/ingest/pipeline.py` & `tests/test_ingest.py` \\
+FR-02 & Module 7 & `ledgeriq/ledger.py` (`SourceRef`) & `tests/test_ingest.py` \\
+FR-03 & Module 7 & `ledgeriq/verify/invariants.py` & `tests/test_verify.py` \\
+FR-04 & Module 7 & `ledgeriq/verify/localize.py` & `tests/test_verify.py` \\
+FR-05 & Module 1 & `ledgeriq/coa/matcher.py` & `tests/test_coa.py` \\
+FR-06 & Module 2 & `ledgeriq/adjustments/engine.py` & `tests/test_adjustments.py` \\
+FR-07 & Module 3 & `ledgeriq/statements/compiler.py` & `tests/test_statements.py` \\
+FR-08 & Module 4 & `ledgeriq/recon/bank.py` & `tests/test_recon.py` \\
+FR-09 & Module 6 & `ledgeriq/recon/threeway.py` & `tests/test_recon.py` \\
+FR-10 & Module 5 & `ledgeriq/tax/withholding.py` & `tests/test_tax.py` \\
+FR-11 & Module 8 & `ledgeriq/analytics/benford.py` & `tests/test_analytics.py` \\
+FR-12 & Module 9 & `ledgeriq/export/workpaper.py` & `tests/test_export.py` \\
+\hline
+\end{tabular}
+\end{table}

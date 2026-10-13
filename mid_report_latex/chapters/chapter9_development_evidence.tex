@@ -1,0 +1,87 @@
+\chapter{Project Management and Development Evidence}
+
+\section{Work Completed vs. Work Remaining}
+As of the FYP-1 Mid Supervisory milestone, the core functional engine of LedgerIQ is 100\% implemented and verified. Table \ref{tab:work_status} details completed deliverables versus remaining FYP-1 Final and FYP-2 tasks.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Project Lifecycle Work Status}
+\label{tab:work_status}
+\begin{tabular}{|p{4.5cm}|p{7cm}|p{2.5cm}|}
+\hline
+\textbf{Deliverable / Component} & \textbf{Detailed Progress Description} & \textbf{Status} \\
+\hline
+\textbf{Symbolic Invariant Engine} & MILP error localizer, invariant sets, digit confusability matrices & Completed (100\%) \\
+\hline
+\textbf{Statutory Statement Pack} & SECP 5th Schedule taxonomy, statement compiler, numbered notes tree & Completed (100\%) \\
+\hline
+\textbf{Substantive Review Modules} & Bank recon set-packing, FBR tax review, 3-way matcher, Benford's Law & Completed (100\%) \\
+\hline
+\textbf{Desktop UI Workspace} & 3-pane React/Vite/Electron application, responsive layout, bottom dock & Completed (100\%) \\
+\hline
+\textbf{OpenXML Workpapers} & Dynamic Excel generation with live formulas ($=SUM()$, $=IF()$) & Completed (100\%) \\
+\hline
+\textbf{CI/CD Automated Testing} & GitHub Actions automated testing, multi-OS runners, release pipelines & Completed (100\%) \\
+\hline
+\textbf{Document Stitching} & Cross-page subtotal continuity across multi-page scans & FYP-1 Final (In Progress) \\
+\hline
+\textbf{Single-Binary Installer} & Standalone Windows installer bundling Python runtime & FYP-2 Planned \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Individual Responsibilities and Member Ownership}
+In accordance with FYP-1 Form 2 and Form 3 guidelines, member ownership is explicitly partitioned across architectural modules:
+\begin{itemize}
+    \item \textbf{Baqir Raza (23I-0098)}:
+    \begin{itemize}
+        \item \textit{Owned Modules}: Module 7 (Vision Ingestion \& MILP Symbolic Solver), Module 6 (Three-Way Matching), Module 9 (OpenXML Workpapers).
+        \item \textit{Repository \& CI/CD}: Configured GitHub Actions CI/CD workflows (`.github/workflows/ci.yml`, `cd.yml`, `report.yml`), branch management, and Docker/runner environments.
+        \item \textit{Code Footprint}: Core solver implementation (`ledgeriq/verify/localize.py`), three-way matcher (`ledgeriq/recon/threeway.py`), and master verification suite (`scripts/verify_all_modules.py`).
+    \end{itemize}
+    \item \textbf{Abdul Haseeb (23I-0132)}:
+    \begin{itemize}
+        \item \textit{Owned Modules}: Module 1 (Chart of Accounts Statutory Taxonomy), Module 2 (Year-End Adjustments DAG), Module 3 (Statutory Financial Statements \& Notes Compiler).
+        \item \textit{Code Footprint}: Taxonomy definition (`data/taxonomy/fifth_schedule.yaml`), lexical matcher (`ledgeriq/coa/matcher.py`), DAG scheduler (`ledgeriq/adjustments/engine.py`), statement compiler (`ledgeriq/statements/compiler.py`).
+    \end{itemize}
+    \item \textbf{Javeria Rahman (23I-0137)}:
+    \begin{itemize}
+        \item \textit{Owned Modules}: Module 4 (Combinatorial Bank Reconciliation), Module 5 (Pakistani Tax Review Engine), Module 8 (Audit Analytics \& Benford's Law).
+        \item \textit{Code Footprint}: Bank reconciliation matcher (`ledgeriq/recon/bank.py`), tax review rules (`ledgeriq/tax/withholding.py`), Benford test implementation (`ledgeriq/analytics/benford.py`), and ratio analysis (`ledgeriq/analytics/ratios.py`).
+    \end{itemize}
+\end{itemize}
+
+\section{Repository and Version Control Evidence}
+The project repository is hosted on GitHub (`Baqir376/LedgerIQ`) and strictly adheres to Git-Flow industry standards:
+\begin{itemize}
+    \item \textbf{Branching Model}:
+    \begin{itemize}
+        \item `main`: Production release branch. Direct commits are restricted; only pull requests passing CI are merged.
+        \item `develop`: Active integration branch where features are aggregated.
+        \item `feature/core-neurosymbolic-engine`: Feature branch owned by Baqir Raza.
+        \item `feature/financial-taxonomy-statements`: Feature branch owned by Abdul Haseeb.
+        \item `feature/audit-recon-tax-analytics`: Feature branch owned by Javeria Rahman.
+        \item `feature/desktop-ui-workspace`: Shared presentation feature branch.
+    \end{itemize}
+    \item \textbf{Release Tags}:
+    \begin{itemize}
+        \item `v0.1.0-poc`: Proposal Defense Technical Proof of Concept milestone.
+        \item `v0.5.0-mid`: FYP-1 Mid Evaluation milestone (Functional Core + 9 Integrated Modules + CI/CD).
+    \end{itemize}
+\end{itemize}
+
+\section{Continuous Integration and Continuous Deployment (CI/CD) Evidence}
+The automated GitHub Actions pipelines consist of three distinct workflows:
+\begin{enumerate}
+    \item \textbf{CI Workflow (`.github/workflows/ci.yml`)}: Triggered on every push and pull request to `main` and `develop`. Executes:
+    \begin{itemize}
+        \item Windows runner: Python 3.12 environment setup, dependency resolution, Pytest execution (494 tests), and 9-module verification benchmark.
+        \item Ubuntu runner: Node.js 20 environment setup, npm package caching, TypeScript typechecking (`npm run lint`), Vitest component tests (86 tests), and production Vite bundling (`npm run build`).
+    \end{itemize}
+    \item \textbf{CD Workflow (`.github/workflows/cd.yml`)}: Triggered on release tags (`v*`). Builds a frozen Python backend via PyInstaller and packages the standalone Electron desktop executable.
+    \item \textbf{Report Compilation Workflow (`.github/workflows/report.yml`)}: Compiles the LaTeX mid-report into an artifact on push.
+\end{enumerate}
+
+\section{Tool Disclosure}
+In compliance with NUCES academic integrity and GenAI disclosure policies, AI coding assistants were used responsibly as productivity aids for writing boilerplate unit test cases, scaffolding documentation, and drafting LaTeX markup. All domain algorithms (MILP error localization, combinatorial set-packing, FBR tax rules, topological DAG sorting, and fixed-point decimal arithmetic) were architected, implemented, and mathematically verified directly by the project team.

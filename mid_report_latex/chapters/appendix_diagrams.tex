@@ -1,0 +1,30 @@
+\chapter{Additional Design and Architectural Diagrams}
+\label{app:diagrams}
+
+\section{Module 7 Ingestion and Invariant Solving Flowchart}
+Figure \ref{fig:solver_flowchart} diagrams the decision-tree logic of the symbolic verifier:
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+    node distance=1.8cm,
+    block/.style={rectangle, draw, fill=blue!10, text width=6cm, text centered, rounded corners, minimum height=1cm},
+    decision/.style={diamond, draw, fill=yellow!15, text width=3cm, text centered, inner sep=0pt, minimum height=1.5cm},
+    line/.style={draw, -latex', thick}
+]
+    \node [block] (input) {Ingest Source Scan / Document};
+    \node [block, below of=input] (extract) {Extract Tabular Text \& Bounding Boxes};
+    \node [decision, below of=extract] (check) {Double-Entry Parity Held? ($\Delta = 0$)};
+    \node [block, right of=check, node distance=5.5cm, fill=green!15] (clean) {Unlock Classification \& Compilation};
+    \node [block, below of=check] (milp) {Formulate MILP Error Localiser under Subtotal Constraints};
+    \node [block, below of=milp] (repair) {Present Ranked Repair Candidates to User};
+
+    \path [line] (input) -- (extract);
+    \path [line] (extract) -- (check);
+    \path [line] (check) -- node [above] {Yes} (clean);
+    \path [line] (check) -- node [right] {No} (milp);
+    \path [line] (milp) -- (repair);
+\end{tikzpicture}
+\caption{Symbolic Verifier Decision Flowchart}
+\label{fig:solver_flowchart}
+\end{figure}

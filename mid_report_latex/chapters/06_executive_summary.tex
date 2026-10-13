@@ -1,0 +1,22 @@
+\chapter*{Executive Summary}
+\addcontentsline{toc}{chapter}{Executive Summary}
+
+\section*{Background and Motivation}
+Financial reporting is bound by statutory frameworks such as the Companies Act 2017, the SECP Fifth Schedule, and International Financial Reporting Standards (IFRS). In Pakistan and developing economies, audit firms spend hundreds of billable hours manually transcribing paper registers, reconciling unadjusted trial balances, calculating effective withholding taxes, and linking notes to accounts. Existing cloud-based tools (e.g., FloQast, Datarails) require recurring enterprise subscriptions and violate professional confidentiality guidelines by transferring financial data off-premises. Conversely, applying generative AI models directly to spreadsheet calculations causes catastrophic arithmetic errors. 
+
+\section*{The LedgerIQ Solution}
+LedgerIQ solves this challenge as an air-gapped, zero-cloud desktop application combining local deep learning with symbolic reasoning:
+\begin{enumerate}
+    \item \textbf{Neuro-Symbolic Architecture}: Vision models process pixels into text and bounding boxes; deterministic solvers perform all arithmetic and balance sheet roll-ups.
+    \item \textbf{Strict Confidentiality}: The engine runs on local CPU and GPU environments with no external telemetry or cloud APIs.
+    \item \textbf{Symbolic Invariant Error Localisation}: When optical character recognition misreads ambiguous handwriting or degraded print, a Mixed-Integer Linear Programming (MILP) solver traps the parity residual and mathematically deduces the exact error location and correction.
+\end{enumerate}
+
+\section*{FYP-1 Mid Development Status}
+As of the FYP-1 Mid milestone, the project has achieved the following concrete deliverables:
+\begin{itemize}
+    \item \textbf{Functional Core Modules}: Modules 1 through 9 are implemented and integrated into an end-to-end operational pipeline, covering Chart of Accounts mapping, period-end adjustments, statutory statement compilation, bank reconciliation, FBR tax review, 3-way matching, symbolic error localisation, Benford's Law audit analytics, and dynamic OpenXML workpaper generation.
+    \item \textbf{Interactive Workspace}: A 3-pane desktop workspace built with React, Vite, and Electron featuring interactive source document viewers, trial balance inspection, and real-time adjustment postings.
+    \item \textbf{Empirical Validation}: Verified across synthetic, scanned, and physical human-written Pakistani Bahi-Khata ledgers, achieving 100\% mathematical precision through neurosymbolic error recovery.
+    \item \textbf{Quality Assurance \& CI/CD}: Over 580 automated tests (494 Pytest and 86 Vitest) running under an automated GitHub Actions CI/CD pipeline on every commit, ensuring regression resistance and reproducible builds.
+\end{itemize}

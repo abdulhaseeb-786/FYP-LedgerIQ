@@ -1,0 +1,72 @@
+\chapter{Iteration 1: Implementation of Core Modules}
+
+\section{Iteration Objectives}
+The primary objective of Iteration 1 was to transition from the proposal proof of concept into a fully functional, end-to-end production-grade accounting engine. While the proposal POC demonstrated isolated scripts, Iteration 1 delivers an integrated 9-module core with interactive desktop visualization, exact arithmetic, and automated error recovery.
+
+\section{Selected Features and Scope}
+Iteration 1 encompasses the implementation of:
+\begin{itemize}
+    \item \textbf{Module 7 (Symbolic Invariant Verifier)}: The neuro-symbolic engine enforcing linear parity ($\sum D - \sum C = 0$) and roll-up equations.
+    \item \textbf{Module 1 (Chart of Accounts Matcher)}: Automated classification against SECP Fifth Schedule line codes.
+    \item \textbf{Module 2 (Adjustments DAG)}: Topological scheduler executing reducing-balance depreciation, straight-line motor vehicle depreciation, prepayments, and accruals.
+    \item \textbf{Module 3 (Statutory Statement Compiler)}: Aggregates ledger lines into balance sheet and profit & loss statements with cross-referenced notes.
+    \item \textbf{Substantive Review Engines (Modules 4, 5, 6, 8)}: Combinatorial bank reconciliation, FBR tax review, 3-way procurement matching, and Benford's Law audit screening.
+    \item \textbf{Module 9 (OpenXML Workpapers)}: Native Excel generation with live formulas.
+    \item \textbf{Interactive 3-Pane Desktop Workspace}: React 18, Vite, TypeScript, and Electron shell.
+\end{itemize}
+
+\section{Technical Implementation Details}
+The codebase is structured under `d:/FYP_Project/backend/ledgeriq/`:
+\begin{itemize}
+    \item \textbf{Exact Decimal Arithmetic (`ledgeriq/money.py`)}:
+    \begin{verbatim}
+def money(val: str | int | Decimal) -> Decimal:
+    return Decimal(str(val)).quantize(Decimal("0.01"))
+    \end{verbatim}
+    All monetary calculations strictly prohibit IEEE 754 floating-point operations.
+
+    \item \textbf{Symbolic Invariant Engine (`ledgeriq/verify/localize.py`)}:
+    Formulates a Mixed-Integer Linear Program using the PuLP interface. When an ingested trial balance fails parity by residual $\Delta$, the solver minimizes the total repair cost:
+    \begin{equation}
+        \min \sum_{i} \left( \text{blame\_cost}_i \cdot z_i + |x_i' - x_i| \right)
+    \end{equation}
+    subject to:
+    \begin{equation}
+        \sum_{i \in \text{Debits}} x_i' - \sum_{j \in \text{Credits}} x_j' = 0
+    \end{equation}
+    where binary decision variable $z_i \in \{0, 1\}$ indicates whether cell $i$ is modified, and $x_i'$ is the repaired value. The cost function incorporates optical digit confusability pairs (e.g., misreading $8 \leftrightarrow 3$, $0 \leftrightarrow 8$, $5 \leftrightarrow 6$).
+
+    \item \textbf{Bank Reconciliation Set-Packing (`ledgeriq/recon/bank.py`)}:
+    Matches items $L_i$ from the cash book against items $R_j$ from the bank statement by finding a disjoint collection of clusters $C_k$ minimizing the date difference and transaction fee penalties:
+    \begin{equation}
+        \sum_{l \in C_k} \text{amount}(l) = \sum_{r \in C_k} \text{amount}(r)
+    \end{equation}
+
+    \item \textbf{Adjustments DAG (`ledgeriq/adjustments/engine.py`)}:
+    Uses Kahn's topological sorting algorithm on the adjustments dependency graph:
+    \begin{verbatim}
+def topological_order(adjustments: Sequence[Adjustment]) -> list:
+    # Resolves dependencies: Depreciation -> Tax Provision -> Profit Transfer
+    \end{verbatim}
+\end{itemize}
+
+\section{Tools, Frameworks and Technologies}
+\begin{itemize}
+    \item \textbf{Core Engine}: Python 3.12, FastAPI, Pydantic V2, SQLAlchemy 2.0, PuLP, scikit-learn, openpyxl, RapidOCR.
+    \item \textbf{Desktop Presentation}: Electron 33, Vite 6, React 18, TypeScript 5.7, Tailwind CSS v4.
+    \item \textbf{Testing \& QA}: Pytest, Pytest-Cov, Vitest, Testing Library.
+    \item \textbf{Continuous Integration}: GitHub Actions (Windows and Ubuntu runners).
+\end{itemize}
+
+\section{Demonstration Evidence}
+The functional application was demonstrated live on a complete Pakistani commercial entity, \textbf{Aimal Khan Traders (Pvt) Ltd} (FY2025):
+\begin{enumerate}
+    \item \textbf{Live Ingestion}: Ingested 21 accounts totaling PKR 7.9M in debits and credits.
+    \item \textbf{COA Classification}: 100\% of accounts automatically classified to Fifth Schedule statutory lines.
+    \item \textbf{Adjustments Execution}: Reducing-balance plant depreciation (PKR 160,000) posted into adjusted balances.
+    \item \textbf{Statement Compilation}: Statement of Financial Position and Statement of Profit or Loss compiled with 9 cross-referenced notes and zero mathematical exceptions.
+    \item \textbf{Workpaper Generation}: Exported dynamic Excel workbook with live formulas verified in `d:/FYP_Project/Aimal_Khan_Traders_FY2025_Compiled_Workpaper.xlsx`.
+\end{enumerate}
+
+\section{Iteration Outcome}
+Iteration 1 was completed successfully on schedule, satisfying 100\% of the requirements specified for the FYP-1 Mid evaluation. The system has progressed from an exploratory technical spike to a functional, verifiable product.

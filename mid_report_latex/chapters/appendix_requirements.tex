@@ -1,0 +1,10 @@
+\chapter{Detailed Requirements Specifications}
+\label{app:requirements}
+
+\section{Complete Functional Requirements Catalog}
+In addition to the summary functional requirements listed in Chapter 4, LedgerIQ adheres to detailed technical rules:
+\begin{itemize}
+    \item \textbf{FR-SEC-01 (Offline Security)}: The web and API server shall reject binding on non-loopback addresses unless explicit environment override `LEDGERIQ_ALLOW_NETWORK_BINDING=1` is provided.
+    \item \textbf{FR-AUD-01 (Append-Only Audit Trail)}: Every modification to an account classification, adjustment posting, or reconciliation status shall generate an immutable `AuditEvent` containing principal ID, timestamp, and field delta.
+    \item \textbf{FR-EXP-01 (Live Formula Integrity)}: The OpenXML generator shall preserve dynamic formula links such that altering an unadjusted account balance in Excel dynamically updates the Statement of Financial Position and Statement of Profit or Loss without script recalculation.
+\end{itemize}
