@@ -1,0 +1,46 @@
+name: LedgerIQ CD Release Pipeline
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+
+jobs:
+  release:
+    name: Build & Publish Production Desktop Release
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build Frozen Backend (PyInstaller)
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]" pyinstaller
+          pyinstaller ledgeriq.spec --noconfirm
+
+      - name: Build Electron Desktop Installer
+        working-directory: desktop
+        run: |
+          npm ci
+          npm run build
+          npm run dist
+
+      - name: Upload Installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LedgerIQ-Windows-Setup
+          path: desktop/release/*.exe

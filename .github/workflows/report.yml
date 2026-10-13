@@ -1,0 +1,31 @@
+name: Build LaTeX Mid Report
+
+on:
+  push:
+    paths:
+      - "mid_report_latex/**"
+  workflow_dispatch:
+
+jobs:
+  build-latex-report:
+    name: Compile FYP-1 Mid Report PDF
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Compile LaTeX Document
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+          working_directory: mid_report_latex
+          latexmk_use_lualatex: false
+          latexmk_use_xelatex: false
+          args: "-pdf -interaction=nonstopmode -file-line-error"
+
+      - name: Upload Mid Report PDF Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FYP1_Mid_Report_Compiled
+          path: mid_report_latex/main.pdf
