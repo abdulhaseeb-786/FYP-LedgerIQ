@@ -1,0 +1,34 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+node_modules/
+dist/
+dist-electron/
+.vite/
+
+*.db
+*.sqlite3
+*.bak
+storage/
+models/
+.env
+licence.json
+
+# Build output
+build/
+release/
+dist-electron/
+
+.vscode/
+.idea/
+*.log
+
+# The built installer, copied into the site for local testing. ~180 MB of
+# binary does not belong in the repository; publish it as a release asset or
+# from object storage and point download.html at that instead.
+site/releases/*.exe

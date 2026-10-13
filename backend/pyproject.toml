@@ -1,0 +1,70 @@
+[project]
+name = "ledgeriq"
+version = "0.1.0"
+description = "Neuro-symbolic engine for financial document parsing and statutory audit verification"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "sqlalchemy>=2.0",
+    "python-multipart>=0.0.12",
+    "pyyaml>=6.0",
+    "openpyxl>=3.1",
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "scipy>=1.14",
+    "pulp>=2.9,<4.0",  # 4.0 reworks the model API; migrate deliberately, not by resolver
+    "networkx>=3.3",
+    "scikit-learn>=1.5",
+    "rapidfuzz>=3.10",
+    "pdfplumber>=0.11",
+    "pillow>=10.4",
+    "cryptography>=43",  # Ed25519 for offline licence verification
+]
+
+[project.scripts]
+ledgeriq = "ledgeriq.cli:main"
+
+[project.optional-dependencies]
+# Installed separately: torch wheels are CUDA-specific, keep them out of the base resolve.
+vision = [
+    "torch>=2.4",
+    "transformers>=4.45",
+    "sentence-transformers>=3.1",
+    "accelerate>=1.0",
+    "bitsandbytes>=0.44",
+    "opencv-python-headless>=4.10",
+    "pymupdf>=1.24",
+]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "httpx>=0.27",
+    "ruff>=0.7",
+]
+
+[tool.setuptools.packages.find]
+include = ["ledgeriq*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = [
+    "error::DeprecationWarning:ledgeriq.*",
+    "ignore::DeprecationWarning:pulp.*",
+    "ignore:Using `httpx` with `starlette.testclient`:DeprecationWarning",
+]
+
+[tool.ruff]
+line-length = 100
+# Operational scripts are part of the product and are linted with it.
+src = ["."]
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+# B008 flags FastAPI's Depends()/File() defaults, which are the framework's
+# documented idiom. B905 wants an explicit strict= on every zip; the pairings
+# here are deliberately positional and equal length by construction.
+ignore = ["B008", "B905"]
