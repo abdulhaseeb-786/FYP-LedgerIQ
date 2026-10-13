@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Provenance — LedgerIQ</title>
+<meta name="description" content="Where the rules come from: the Fifth Schedule, the Companies Act 2017, the withholding sections, and the audit standards LedgerIQ implements — with the version of each it holds.">
+<meta name="theme-color" content="#07090b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  /* ---- Timeline -------------------------------------------------------- */
+  .tl { position: relative; margin-top: clamp(2.5rem, 6vh, 4rem); }
+  .tl::before { content: ""; position: absolute; left: 15px; top: 8px; bottom: 8px; width: 1px; background: var(--hairline-2); }
+  @media (min-width: 60rem) { .tl::before { left: 19px; } }
+
+  .tl__item { position: relative; padding-left: 3.4rem; padding-bottom: 2.6rem; }
+  @media (min-width: 60rem) { .tl__item { padding-left: 4.4rem; } }
+  .tl__item:last-child { padding-bottom: 0; }
+  .tl__pin {
+    position: absolute; left: 0; top: 2px;
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 1px solid var(--hairline-2); background: var(--instrument);
+    display: grid; place-items: center;
+    font-family: var(--mono); font-size: .6rem; color: var(--jade-dim);
+  }
+  @media (min-width: 60rem) { .tl__pin { width: 40px; height: 40px; font-size: .66rem; } }
+  .tl__item h3 { font-family: var(--serif); font-size: var(--step-1); margin-bottom: .4rem; }
+  .tl__item p { color: var(--on-dark-2); font-size: var(--step--1); max-width: 56ch; line-height: 1.6; }
+  .tl__when { font-family: var(--mono); font-size: .64rem; letter-spacing: .14em; text-transform: uppercase; color: var(--on-dark-3); display: block; margin-bottom: .5rem; }
+
+  /* ---- Data tables ------------------------------------------------------ */
+  .sheet { width: 100%; border-collapse: collapse; font-size: var(--step--1); margin-top: 1.6rem; }
+  .sheet caption { text-align: left; font-family: var(--mono); font-size: .64rem; letter-spacing: .16em; text-transform: uppercase; color: var(--on-dark-3); padding-bottom: .9rem; }
+  .sheet th {
+    text-align: left; font-family: var(--mono); font-weight: 400; font-size: .62rem;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--on-dark-3);
+    padding: 0 1rem .6rem 0; border-bottom: 1px solid var(--hairline-2); white-space: nowrap;
+  }
+  .sheet td { padding: .7rem 1rem .7rem 0; border-bottom: 1px solid var(--hairline); color: var(--on-dark-2); vertical-align: top; }
+  .sheet td:first-child { color: var(--on-dark); font-family: var(--mono); font-size: .74rem; white-space: nowrap; }
+  .sheet td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .scroller { overflow-x: auto; }
+</style>
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+<div class="rail rail--left" aria-hidden="true"><b>[</b> PROVENANCE · RULES AND THEIR VERSIONS <b>]</b></div>
+<div class="rail rail--right" data-rail aria-hidden="true"><b>[</b> TAXONOMY 2025.1 · RATES 2024-07-01 <b>]</b></div>
+
+<div class="status-pill" role="status" aria-live="polite">
+  <span class="beacon" aria-hidden="true"></span>
+  Status: <em data-pill-label>Provenance</em>
+</div>
+
+<header class="nav">
+  <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span> LedgerIQ</a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="console.html" class="opt"><span class="roll"><span>Console</span><span>Console</span></span></a>
+    <a href="specs.html" class="opt"><span class="roll"><span>Specification</span><span>Specification</span></span></a>
+    <a href="archive.html" aria-current="page"><span class="roll"><span>Provenance</span><span>Provenance</span></span></a>
+    <a href="download.html"><span class="roll"><span>Get the app</span><span>Get the app</span></span></a>
+  </nav>
+</header>
+
+<main>
+<section class="band" style="padding-top:clamp(7rem,20vh,12rem)" data-section="Provenance">
+  <div class="shell">
+    <p class="tag">Provenance</p>
+    <h1 data-reveal style="font-size:var(--step-4); max-width:19ch; margin-top:1.4rem">
+      <span class="rw"><i>Every</i></span> <span class="rw"><i>rule</i></span>
+      <span class="rw"><i>it</i></span> <span class="rw"><i>applies</i></span>
+      <span class="rw"><i>came</i></span> <span class="rw"><i>from</i></span>
+      <span class="rw"><i>somewhere,</i></span> <span class="rw"><i>and</i></span>
+      <span class="rw"><i>says</i></span> <span class="rw"><i>so.</i></span>
+    </h1>
+    <p class="lede" style="margin-top:1.8rem">
+      A compilation engine that cannot name the authority behind a treatment is a
+      spreadsheet with opinions. Every table below ships with the application, carries a
+      version, and is resolved by transaction date rather than by today's.
+    </p>
+  </div>
+</section>
+
+<!-- =========================== TIMELINE =========================== -->
+<section class="band" style="padding-top:0" data-section="Where the rules come from">
+  <div class="shell shell--tight">
+    <p class="tag">The chain of authority</p>
+    <div class="tl">
+      <div class="tl__item">
+        <span class="tl__pin">01</span>
+        <span class="tl__when">Companies Act 2017 · Fourth &amp; Fifth Schedule</span>
+        <h3>The shape of the statements</h3>
+        <p>
+          What a Pakistani company must present, and in what order. The Fifth Schedule
+          governs a private company; it is the taxonomy every account is mapped into, and
+          the reason the reporting lines read <span style="font-family:var(--mono);font-size:.9em">BS.CA.CASH</span>
+          rather than something invented.
+        </p>
+      </div>
+
+      <div class="tl__item">
+        <span class="tl__pin">02</span>
+        <span class="tl__when">Income Tax Ordinance 2001 · s.153</span>
+        <h3>Withholding on payments</h3>
+        <p>
+          Section 153 splits by what was bought and who was paid: goods, services and
+          transport, each at a filer and a non-filer rate, each above an annual threshold
+          that applies to the aggregate rather than the invoice. A vendor paid 30,000
+          three times is not three exempt payments.
+        </p>
+      </div>
+
+      <div class="tl__item">
+        <span class="tl__pin">03</span>
+        <span class="tl__when">Sales Tax Act 1990 · Sixth &amp; Eighth Schedule</span>
+        <h3>Input tax, and when it is not claimable</h3>
+        <p>
+          The standard rate, the reduced-rate goods of the Eighth Schedule, and the exempt
+          supplies of the Sixth — on which input tax is not claimable at all, whatever was
+          paid. Registration and a held tax invoice are separate conditions, and each
+          disallows independently.
+        </p>
+      </div>
+
+      <div class="tl__item">
+        <span class="tl__pin">04</span>
+        <span class="tl__when">ISA 240 · ISA 520</span>
+        <h3>The audit standards behind the analytics</h3>
+        <p>
+          ISA 240 names the characteristics of a journal entry worth looking at — posted
+          out of hours, round-sum, by a user who does not normally post. ISA 520 is the
+          analytical procedure the ratios implement. The software ranks; it never
+          concludes.
+        </p>
+      </div>
+
+      <div class="tl__item">
+        <span class="tl__pin">05</span>
+        <span class="tl__when">Benford 1938 · Nigrini 1996</span>
+        <h3>The first-digit test, and its floor</h3>
+        <p>
+          A distribution that holds for naturally occurring figures and fails for
+          fabricated ones — but only with enough of them. Below three hundred postings the
+          test reports nothing, because at that size the noise is larger than the signal
+          and a finding would not survive being questioned.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================== CHAPTER RUNS =========================== -->
+<section data-section="Rate tables">
+  <div class="shell" style="padding-bottom:clamp(2rem,5vh,3.5rem)">
+    <p class="tag">Chapter runs · what ships in the box</p>
+    <h2 style="font-size:var(--step-3); max-width:22ch; margin-top:1.2rem">
+      Data, versioned — not constants compiled in.
+    </h2>
+  </div>
+
+  <div class="svc-cols">
+    <article class="svc" aria-label="Withholding rates">
+      <div class="svc__media"><img src="img/tax.webp" alt="" loading="lazy" width="1920" height="1200"></div>
+      <div class="svc__inner">
+        <span class="svc__index">01 / RATES</span>
+        <h3 class="svc__title">Withholding</h3>
+        <div class="svc__body">
+          <p>
+            Resolved by transaction date, so a prior period is recomputed on the rates
+            that applied then. A firm edits this table; nobody edits the software.
+          </p>
+          <table class="spec">
+            <tr><td>Version</td><td>2024-07-01</td></tr>
+            <tr><td>Goods</td><td>5.5% filer · 11% non-filer</td></tr>
+            <tr><td>Services</td><td>8% filer · 16% non-filer</td></tr>
+            <tr><td>Transport</td><td>3% filer · 6% non-filer</td></tr>
+          </table>
+        </div>
+      </div>
+    </article>
+
+    <article class="svc" aria-label="Sales tax rates">
+      <div class="svc__media"><img src="img/three-way.webp" alt="" loading="lazy" width="1920" height="1200"></div>
+      <div class="svc__inner">
+        <span class="svc__index">02 / RATES</span>
+        <h3 class="svc__title">Sales tax</h3>
+        <div class="svc__body">
+          <p>
+            Four codes, one of which is not claimable at all. The assessor reports the
+            ground that disallows a claim outright rather than the arithmetic difference,
+            because that is what the client has to fix.
+          </p>
+          <table class="spec">
+            <tr><td>Standard</td><td>18%</td></tr>
+            <tr><td>Reduced</td><td>10% · Eighth Schedule</td></tr>
+            <tr><td>Zero</td><td>0% · claimable</td></tr>
+            <tr><td>Exempt</td><td>0% · <em style="color:var(--pen)">not claimable</em></td></tr>
+          </table>
+        </div>
+      </div>
+    </article>
+
+    <article class="svc" aria-label="Taxonomy">
+      <div class="svc__media"><img src="img/compilation.webp" alt="" loading="lazy" width="1920" height="1200"></div>
+      <div class="svc__inner">
+        <span class="svc__index">03 / TAXONOMY</span>
+        <h3 class="svc__title">Reporting lines</h3>
+        <div class="svc__body">
+          <p>
+            The statutory line every account is matched into, with the matcher's
+            confidence recorded beside it. A line set by hand is never overwritten the
+            next time the chart is mapped.
+          </p>
+          <table class="spec">
+            <tr><td>Version</td><td>2025.1 · fifth_schedule</td></tr>
+            <tr><td>Matching</td><td>lexical, with optional semantic</td></tr>
+            <tr><td>Recorded</td><td>method and confidence, per account</td></tr>
+          </table>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- =========================== DATA TABLES =========================== -->
+<section class="band doc" data-section="The tables themselves">
+  <div class="shell shell--tight">
+    <p class="tag">On the record</p>
+    <h2 style="font-size:var(--step-3); max-width:20ch; margin-top:1.2rem">The tables, as the application holds them.</h2>
+    <p class="lede" style="margin-top:1.4rem">
+      Reproduced here so a reviewer can check the software against the statute without
+      installing anything.
+    </p>
+
+    <div class="scroller">
+      <table class="sheet" style="--x:0">
+        <caption>Withholding under s.153 · rate table version 2024-07-01</caption>
+        <thead>
+          <tr><th>Category</th><th>Section</th><th class="num">Filer</th><th class="num">Non-filer</th><th class="num">Annual threshold</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Goods</td><td>153(1)(a)</td><td class="num">5.5%</td><td class="num">11.0%</td><td class="num">75,000</td></tr>
+          <tr><td>Services</td><td>153(1)(b)</td><td class="num">8.0%</td><td class="num">16.0%</td><td class="num">30,000</td></tr>
+          <tr><td>Transport</td><td>153(1)(c)</td><td class="num">3.0%</td><td class="num">6.0%</td><td class="num">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="scroller">
+      <table class="sheet">
+        <caption>Sales tax input · rate codes in force</caption>
+        <thead>
+          <tr><th>Code</th><th>Basis</th><th class="num">Rate</th><th>Input tax</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>standard</td><td>Standard rate</td><td class="num">18.0%</td><td>Claimable</td></tr>
+          <tr><td>reduced</td><td>Eighth Schedule goods</td><td class="num">10.0%</td><td>Claimable</td></tr>
+          <tr><td>zero</td><td>Zero-rated supplies</td><td class="num">0.0%</td><td>Claimable</td></tr>
+          <tr><td>exempt</td><td>Sixth Schedule supplies</td><td class="num">0.0%</td><td>Not claimable</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="scroller">
+      <table class="sheet">
+        <caption>The five gates · a file cannot pass one until it has earned it</caption>
+        <thead>
+          <tr><th>Gate</th><th>Stage</th><th>Passes when</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>01</td><td>Ingest</td><td>the chart has accounts in it</td></tr>
+          <tr><td>02</td><td>Parse</td><td>no account is left unmapped</td></tr>
+          <tr><td>03</td><td>Adjust</td><td>Σ debits − Σ credits = 0.00</td></tr>
+          <tr><td>04</td><td>Statements</td><td>the pack compiles</td></tr>
+          <tr><td>05</td><td>Export</td><td>every exception is cleared</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p style="margin-top:2.4rem">
+      <a class="btn btn--paper" href="specs.html" data-magnetic>
+        <span class="roll"><span>Read the specification</span><span>Read the specification</span></span>
+      </a>
+    </p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="shell">
+    <div class="foot__base">
+      <span>LedgerIQ · Taxonomy 2025.1 · Rates 2024-07-01</span>
+      <span class="sp"><a href="index.html" style="text-decoration:none">← Overview</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/CustomEase.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lenis/1.1.13/lenis.min.js" defer></script>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

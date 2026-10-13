@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Verification console — LedgerIQ</title>
+<meta name="description" content="Run the human-in-the-loop character check LedgerIQ performs when the reader is not confident: the crop, the candidates the solver ranks, and the parity that closes when the right one is accepted.">
+<meta name="theme-color" content="#07090b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  /* ---- Page-only: the working surface -------------------------------- */
+  .work { display: grid; gap: 1px; background: var(--hairline); border: 1px solid var(--hairline); border-radius: 4px; overflow: hidden; }
+  @media (min-width: 66rem) { .work { grid-template-columns: 1.5fr 1fr; } }
+  .work > * { background: var(--instrument); padding: clamp(1.2rem, 3vw, 2rem); }
+
+  .work__head { display: flex; align-items: baseline; gap: .8rem; margin-bottom: 1.2rem; }
+  .work__head h2 { font-size: var(--step-1); letter-spacing: -.01em; }
+  .work__head .who { margin-left: auto; font-family: var(--mono); font-size: .64rem; letter-spacing: .14em; color: var(--on-dark-3); text-transform: uppercase; }
+
+  table.tb { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: .78rem; font-variant-numeric: tabular-nums; }
+  table.tb th {
+    text-align: left; font-weight: 400; font-size: .62rem; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--on-dark-3);
+    padding: 0 .6rem .6rem 0; border-bottom: 1px solid var(--hairline);
+  }
+  table.tb th.r, table.tb td.r { text-align: right; }
+  table.tb td { padding: .55rem .6rem .55rem 0; border-bottom: 1px solid var(--hairline); color: var(--on-dark-2); }
+  table.tb td.code { color: var(--on-dark-3); }
+  table.tb td.name { color: var(--on-dark); }
+  table.tb tr.flagged td { background: rgba(227,179,65,.07); }
+  table.tb tr.flagged td.name { color: var(--amber); }
+  table.tb tr.settled td { background: rgba(127,211,168,.07); }
+  table.tb tr.settled td.name { color: var(--jade); }
+  table.tb tfoot td { border-bottom: none; border-top: 1px solid var(--hairline-2); padding-top: .8rem; color: var(--on-dark); }
+
+  .uncertain { color: var(--amber); border: 1.5px solid var(--amber); border-radius: 3px; padding: 0 .18em; }
+  .settled-digit { color: var(--jade); }
+
+  .parity {
+    display: flex; align-items: center; gap: .8rem; margin-top: 1.4rem;
+    padding: .85rem 1rem; border-radius: 8px;
+    border: 1px solid var(--hairline-2); background: var(--instrument-2);
+    font-family: var(--mono); font-size: .74rem; letter-spacing: .06em;
+  }
+  .parity .lbl { color: var(--on-dark-3); }
+  .parity .val { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--pen); }
+  .parity.is-closed { border-color: rgba(127,211,168,.42); }
+  .parity.is-closed .val { color: var(--jade); }
+
+  /* ---- Candidates ------------------------------------------------------ */
+  .cand { list-style: none; padding: 0; margin: 1.2rem 0 0; display: grid; gap: .5rem; }
+  .cand li {
+    display: grid; grid-template-columns: auto 1fr auto; gap: .9rem; align-items: center;
+    padding: .8rem .9rem; border: 1px solid var(--hairline); border-radius: 8px;
+    background: var(--instrument-2); cursor: pointer;
+    transition: border-color .3s var(--ease-luxury), background-color .3s var(--ease-luxury);
+    min-height: 48px;
+  }
+  .cand li:hover, .cand li:focus-visible { border-color: var(--hairline-2); }
+  .cand li[aria-disabled="true"] { opacity: .45; cursor: default; }
+  .cand .digit { font-family: var(--mono); font-size: 1.3rem; color: var(--on-dark); width: 1.4rem; text-align: center; }
+  .cand .why { font-size: var(--step--1); color: var(--on-dark-2); line-height: 1.45; }
+  .cand .p { font-family: var(--mono); font-size: .7rem; color: var(--on-dark-3); font-variant-numeric: tabular-nums; }
+  .cand li.is-best { border-color: rgba(127,211,168,.4); }
+  .cand li.is-best .p { color: var(--jade); }
+
+  /* ---- Solver activity ------------------------------------------------- */
+  .wave { display: flex; align-items: flex-end; gap: 3px; height: 34px; margin: 1.4rem 0 0; }
+  .wave i { flex: 1; background: var(--jade-dim); border-radius: 1px; height: 20%; transition: height .28s var(--ease-out); display: block; }
+
+  .telemetry {
+    margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--hairline);
+    font-family: var(--mono); font-size: .68rem; color: var(--on-dark-3);
+    display: grid; gap: .4rem; max-height: 12rem; overflow-y: auto;
+  }
+  .telemetry b { color: var(--jade); font-weight: 400; }
+  .telemetry s { color: var(--pen); text-decoration: none; }
+  .telemetry em { color: var(--amber); font-style: normal; }
+</style>
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+<div class="rail rail--left" aria-hidden="true"><b>[</b> HUMAN IN THE LOOP · ISA 500 EVIDENCE <b>]</b></div>
+<div class="rail rail--right" data-rail aria-hidden="true"><b>[</b> Σ DR − Σ CR = Δ 90,000 <b>]</b></div>
+
+<div class="status-pill" role="status" aria-live="polite">
+  <span class="beacon" aria-hidden="true"></span>
+  Status: <em data-pill-label>Console</em>
+</div>
+
+<header class="nav">
+  <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span> LedgerIQ</a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="console.html" aria-current="page"><span class="roll"><span>Console</span><span>Console</span></span></a>
+    <a href="specs.html" class="opt"><span class="roll"><span>Specification</span><span>Specification</span></span></a>
+    <a href="archive.html" class="opt"><span class="roll"><span>Provenance</span><span>Provenance</span></span></a>
+    <a href="download.html"><span class="roll"><span>Get the app</span><span>Get the app</span></span></a>
+  </nav>
+</header>
+
+<main>
+<section class="band" style="padding-top:clamp(7rem,20vh,12rem)" data-section="Console">
+  <div class="shell">
+    <p class="tag">Live — the check, as the application runs it</p>
+    <h1 data-reveal style="font-size:var(--step-4); max-width:19ch; margin-top:1.4rem">
+      <span class="rw"><i>A</i></span> <span class="rw"><i>trial</i></span>
+      <span class="rw"><i>balance</i></span> <span class="rw"><i>that</i></span>
+      <span class="rw"><i>will</i></span> <span class="rw"><i>not</i></span>
+      <span class="rw"><i>cast,</i></span> <span class="rw"><i>and</i></span>
+      <span class="rw"><i>one</i></span> <span class="rw"><i>character</i></span>
+      <span class="rw"><i>to</i></span> <span class="rw"><i>blame.</i></span>
+    </h1>
+    <p class="lede" style="margin-top:1.8rem">
+      The reader was not confident about a single digit on page 3. Rather than guess,
+      it stopped. The solver has worked out which values could close the difference and
+      ranked them. Settle it below and watch the parity move — the arithmetic here is
+      the arithmetic the application does.
+    </p>
+
+    <div class="work" style="margin-top:clamp(2.5rem,6vh,4rem)">
+      <!-- ---------------- the ledger ---------------- -->
+      <div>
+        <div class="work__head">
+          <h2>Working trial balance</h2>
+          <span class="who">Alpha Corp · FY2025 · PKR</span>
+        </div>
+
+        <table class="tb">
+          <thead>
+            <tr><th>Code</th><th>Account</th><th class="r">Debit</th><th class="r">Credit</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="code">1010</td><td class="name">Cash at bank</td><td class="r">520,000</td><td class="r">—</td></tr>
+            <tr id="row-flagged" class="flagged">
+              <td class="code">1210</td>
+              <td class="name">Trade debts — unsecured</td>
+              <td class="r">6,8<span class="uncertain" id="digit">0</span>2,710</td>
+              <td class="r">—</td>
+            </tr>
+            <tr><td class="code">1500</td><td class="name">Plant &amp; machinery</td><td class="r">2,000,000</td><td class="r">—</td></tr>
+            <tr><td class="code">2010</td><td class="name">Trade creditors</td><td class="r">—</td><td class="r">4,118,900</td></tr>
+            <tr><td class="code">2110</td><td class="name">WHT payable — FBR</td><td class="r">—</td><td class="r">293,810</td></tr>
+            <tr><td class="code">3000</td><td class="name">Share capital</td><td class="r">—</td><td class="r">5,000,000</td></tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2">Totals</td>
+              <td class="r" id="tot-dr">9,322,710</td>
+              <td class="r">9,412,710</td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <div class="parity" id="parity">
+          <span class="lbl">Σ Debits − Σ Credits =</span>
+          <span class="val" id="parity-val">Δ 90,000.00</span>
+        </div>
+      </div>
+
+      <!-- ---------------- the solver ---------------- -->
+      <div>
+        <div class="work__head">
+          <h2>Error localisation</h2>
+          <span class="who" id="solver-state">Ranked</span>
+        </div>
+
+        <div class="crop" data-crop style="font-size:1.5rem">6,8<mark id="crop-digit">?</mark>2,710</div>
+
+        <dl class="kv" style="margin-top:1.1rem">
+          <div><dt>Page · bbox</dt><dd>3 · 412,188,486,201</dd></div>
+          <div><dt>Reader confidence</dt><dd class="flag">0.41 — below threshold</dd></div>
+          <div><dt>Candidates</dt><dd id="cand-count">2 of 10 digits</dd></div>
+        </dl>
+
+        <ul class="cand" id="candidates" aria-label="Candidate values the solver ranked">
+          <li data-digit="9" class="is-best" tabindex="0" role="button">
+            <span class="digit">9</span>
+            <span class="why">Closes parity exactly. The only digit for which Σ debits − Σ credits resolves to nil.</span>
+            <span class="p">p 0.94</span>
+          </li>
+          <li data-digit="0" tabindex="0" role="button">
+            <span class="digit">0</span>
+            <span class="why">The reader's own first choice, at 0.41. Leaves the file 90,000 short.</span>
+            <span class="p">p 0.41</span>
+          </li>
+        </ul>
+
+        <div class="wave" id="wave" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+
+        <div class="telemetry" id="telemetry" aria-live="polite">
+          <div>reader · 1 value below 0.65 on page 3</div>
+          <div>solver · constraint <em>Σ DR − Σ CR = 0</em> unsatisfied by <s>90,000</s></div>
+          <div>solver · 2 of 10 digit substitutions are arithmetically admissible</div>
+        </div>
+
+        <p style="margin-top:1.4rem; font-size:var(--step--1); color:var(--on-dark-3); line-height:1.5">
+          The application never applies a candidate on its own. It ranks, states its
+          reasoning, and waits — because a figure changed without a person behind it is
+          a figure no working paper can be tied back to.
+        </p>
+      </div>
+    </div>
+
+    <p style="margin-top:2.6rem; display:flex; gap:.8rem; flex-wrap:wrap">
+      <a class="btn btn--solid" href="download.html" data-magnetic>
+        <span class="roll"><span>Run it on your own ledger</span><span>Run it on your own ledger</span></span>
+      </a>
+      <a class="btn" href="specs.html" data-magnetic>
+        <span class="roll"><span>How the solver works</span><span>How the solver works</span></span>
+      </a>
+    </p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="shell">
+    <div class="foot__base">
+      <span>LedgerIQ · Fifth Schedule · Companies Act 2017</span>
+      <span class="sp"><a href="index.html" style="text-decoration:none">← Overview</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/CustomEase.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lenis/1.1.13/lenis.min.js" defer></script>
+<script src="assets/app.js" defer></script>
+
+<script>
+/* -------------------------------------------------------------------------
+   The console demonstration.
+
+   Every figure below is computed, not written: the totals are summed from the
+   ledger and the delta is their difference, so the page cannot claim a result
+   its own arithmetic would not produce. Substituting the digit changes one
+   term and everything downstream follows.
+   ------------------------------------------------------------------------- */
+(function () {
+  const CREDITS = 4118900 + 293810 + 5000000;      // 9,412,710
+  const OTHER_DEBITS = 520000 + 2000000;           // the two rows that are certain
+  const debitsFor = (digit) => OTHER_DEBITS + Number(`68${digit}2710`);
+
+  const money = (n) => n.toLocaleString("en-PK");
+  const el = (id) => document.getElementById(id);
+
+  const digit = el("digit");
+  const cropDigit = el("crop-digit");
+  const totDr = el("tot-dr");
+  const parity = el("parity");
+  const parityVal = el("parity-val");
+  const telemetry = el("telemetry");
+  const wave = el("wave");
+  const state = el("solver-state");
+  const row = el("row-flagged");
+  const list = el("candidates");
+
+  let settled = false;
+
+  const say = (html) => {
+    const line = document.createElement("div");
+    line.innerHTML = html;
+    telemetry.append(line);
+    telemetry.scrollTop = telemetry.scrollHeight;
+  };
+
+  // The bars are the solver working, and they stop when it does.
+  let ticking = null;
+  const startWave = () => {
+    const bars = [...wave.children];
+    ticking = setInterval(() => {
+      bars.forEach((b) => { b.style.height = `${20 + Math.random() * 80}%`; });
+    }, 110);
+  };
+  const stopWave = (settledOk) => {
+    clearInterval(ticking);
+    [...wave.children].forEach((b, i) => {
+      b.style.height = settledOk ? "12%" : `${20 + (i % 4) * 12}%`;
+      if (settledOk) b.style.background = "var(--jade)";
+    });
+  };
+
+  const apply = (d) => {
+    if (settled) return;
+    const debits = debitsFor(d);
+    const delta = debits - CREDITS;
+    const closes = delta === 0;
+
+    digit.textContent = d;
+    cropDigit.textContent = d;
+    totDr.textContent = money(debits);
+    state.textContent = "Solving";
+    startWave();
+
+    say(`reviewer · accepted <em>${d}</em> at p3 [412,188,486,201]`);
+
+    setTimeout(() => {
+      stopWave(closes);
+      state.textContent = closes ? "Closed" : "Open";
+      parityVal.textContent = closes ? "0.00" : `Δ ${money(Math.abs(delta))}.00`;
+      parity.classList.toggle("is-closed", closes);
+      digit.className = closes ? "settled-digit" : "uncertain";
+      row.className = closes ? "settled" : "flagged";
+
+      if (closes) {
+        settled = true;
+        say("solver · <b>Σ DR − Σ CR = 0.00</b> · constraint satisfied");
+        say("gate 3 · <b>adjust passed</b> · statements may compile");
+        list.querySelectorAll("li").forEach((li) => {
+          li.setAttribute("aria-disabled", "true");
+          li.tabIndex = -1;
+        });
+      } else {
+        say(`solver · parity still open by <s>${money(Math.abs(delta))}</s> · candidate rejected`);
+      }
+    }, 850);
+  };
+
+  list.addEventListener("click", (event) => {
+    const li = event.target.closest("li[data-digit]");
+    if (li && li.getAttribute("aria-disabled") !== "true") apply(li.dataset.digit);
+  });
+  list.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const li = event.target.closest("li[data-digit]");
+    if (li && li.getAttribute("aria-disabled") !== "true") { event.preventDefault(); apply(li.dataset.digit); }
+  });
+})();
+</script>
+</body>
+</html>

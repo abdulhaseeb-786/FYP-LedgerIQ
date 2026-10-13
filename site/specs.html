@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Specification — LedgerIQ</title>
+<meta name="description" content="What LedgerIQ is made of: the reading pipeline, the solvers that enforce the accounting identities, the parameters a firm sets, and the boundary of what it will not do.">
+<meta name="theme-color" content="#07090b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  /* Pinned gallery left, editorial column right. */
+  .split { display: grid; gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+  @media (min-width: 68rem) { .split { grid-template-columns: 1fr 1fr; } }
+  .split__pin { position: sticky; top: 16vh; }
+  @media (max-width: 68rem) { .split__pin { position: static; } }
+
+  .frame { border: 1px solid var(--hairline); border-radius: 4px; overflow: hidden; background: var(--instrument); }
+  .frame__bar {
+    display: flex; align-items: center; gap: .4rem; padding: .65rem .9rem;
+    background: var(--instrument-2); border-bottom: 1px solid var(--hairline);
+    font-family: var(--mono); font-size: .6rem; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--on-dark-3);
+  }
+  .frame img { filter: grayscale(.15) contrast(1.02); }
+  .frame__stack { position: relative; }
+  .frame__stack img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; opacity: 0; transition: opacity .8s var(--ease-luxury); }
+  .frame__stack img.is-live { opacity: 1; position: relative; }
+
+  .chapter { padding-bottom: clamp(3.5rem, 10vh, 7rem); }
+  .chapter h2 { font-size: var(--step-2); max-width: 20ch; margin-bottom: 1rem; }
+  .chapter p + p { margin-top: 1rem; }
+
+  dl.facts { margin: 1.6rem 0 0; display: grid; gap: 1px; background: var(--hairline); border: 1px solid var(--hairline); border-radius: 4px; overflow: hidden; }
+  dl.facts > div { background: var(--instrument); display: grid; grid-template-columns: 12rem 1fr; gap: 1rem; padding: .8rem 1rem; }
+  @media (max-width: 34rem) { dl.facts > div { grid-template-columns: 1fr; gap: .2rem; } }
+  dl.facts dt { font-family: var(--mono); font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--on-dark-3); }
+  dl.facts dd { margin: 0; font-size: var(--step--1); color: var(--on-dark-2); }
+
+  /* ---- Parameter controls -------------------------------------------- */
+  .params { display: grid; gap: 1.6rem; margin-top: 1.8rem; }
+  .param__row { display: flex; align-items: baseline; gap: .8rem; }
+  .param__row label { font-family: var(--mono); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--on-dark-3); }
+  .param__row output { margin-left: auto; font-family: var(--mono); font-size: .95rem; color: var(--jade); font-variant-numeric: tabular-nums; }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 34px;
+    background: transparent; cursor: pointer; margin-top: .3rem;
+  }
+  input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: var(--hairline-2); border-radius: 1px; }
+  input[type="range"]::-moz-range-track { height: 2px; background: var(--hairline-2); border-radius: 1px; }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
+    background: var(--jade); margin-top: -7px; border: 0;
+  }
+  input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--jade); border: 0; }
+  .param__note { font-size: var(--step--1); color: var(--on-dark-2); margin-top: .3rem; line-height: 1.5; }
+  .param__note b { color: var(--on-dark); font-weight: 500; }
+
+  /* ---- Boundary -------------------------------------------------------- */
+  .bound { border-left: 2px solid var(--amber); padding: 1rem 1.3rem; background: var(--instrument-2); border-radius: 0 8px 8px 0; margin-top: 1rem; }
+  .bound h3 { font-family: var(--sans); font-size: var(--step-0); font-weight: 600; margin-bottom: .35rem; letter-spacing: 0; }
+  .bound p { color: var(--on-dark-2); font-size: var(--step--1); }
+</style>
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+<div class="rail rail--left" aria-hidden="true"><b>[</b> SPECIFICATION · M1–M9 <b>]</b></div>
+<div class="rail rail--right" data-rail aria-hidden="true"><b>[</b> Σ DR − Σ CR = 0.00 <b>]</b></div>
+
+<div class="status-pill" role="status" aria-live="polite">
+  <span class="beacon" aria-hidden="true"></span>
+  Status: <em data-pill-label>Specification</em>
+</div>
+
+<header class="nav">
+  <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span> LedgerIQ</a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="console.html" class="opt"><span class="roll"><span>Console</span><span>Console</span></span></a>
+    <a href="specs.html" aria-current="page"><span class="roll"><span>Specification</span><span>Specification</span></span></a>
+    <a href="archive.html" class="opt"><span class="roll"><span>Provenance</span><span>Provenance</span></span></a>
+    <a href="download.html"><span class="roll"><span>Get the app</span><span>Get the app</span></span></a>
+  </nav>
+</header>
+
+<main>
+<section class="band" style="padding-top:clamp(7rem,20vh,12rem)" data-section="Specification">
+  <div class="shell">
+    <p class="tag">Specification</p>
+    <h1 data-reveal style="font-size:var(--step-4); max-width:18ch; margin-top:1.4rem">
+      <span class="rw"><i>What</i></span> <span class="rw"><i>it</i></span>
+      <span class="rw"><i>is</i></span> <span class="rw"><i>made</i></span>
+      <span class="rw"><i>of,</i></span> <span class="rw"><i>and</i></span>
+      <span class="rw"><i>where</i></span> <span class="rw"><i>it</i></span>
+      <span class="rw"><i>stops.</i></span>
+    </h1>
+  </div>
+</section>
+
+<section style="padding-bottom:clamp(4rem,10vh,8rem)" data-section="Architecture">
+  <div class="shell">
+    <div class="split">
+      <!-- Pinned gallery -->
+      <div class="split__pin">
+        <div class="frame">
+          <div class="frame__bar"><span id="frame-label">M7 · INGEST &amp; SCAN</span></div>
+          <div class="frame__stack" style="aspect-ratio:16/10">
+            <img data-slot="ingest" class="is-live" src="img/working-files.webp" alt="The ingest screen: a checklist of working files with parse status, beside a pre-flight panel showing rows read and the inferred column mapping." width="1920" height="1200">
+            <img data-slot="solver" src="img/compilation.webp" alt="The statements screen: source document, working trial balance and the audit inspector." width="1920" height="1200" loading="lazy">
+            <img data-slot="recon" src="img/bank.webp" alt="Bank reconciliation: matched pairs with scores, reconciling items, and the bridging statement." width="1920" height="1200" loading="lazy">
+            <img data-slot="params" src="img/tax.webp" alt="The tax screen: withholding assessments with findings, beside the exposure rail." width="1920" height="1200" loading="lazy">
+            <img data-slot="bound" src="img/journals.webp" alt="Audit analytics: the Benford distribution beside journal entries ranked for attention." width="1920" height="1200" loading="lazy">
+          </div>
+        </div>
+        <p style="font-family:var(--mono);font-size:.64rem;letter-spacing:.14em;color:var(--on-dark-3);margin-top:.9rem;text-transform:uppercase">
+          Captured from the application · 1440 × 900
+        </p>
+      </div>
+
+      <!-- Editorial column -->
+      <div>
+        <article class="chapter" data-slot-trigger="ingest">
+          <p class="tag">01 — Reading</p>
+          <h2 style="margin-top:.9rem">Three backends, one contract.</h2>
+          <p class="lede">
+            A PDF with a text layer is read as text. A spreadsheet is read as cells. Only
+            a page that is genuinely an image goes to the vision model, because running a
+            0.7B model over a file that already carries its characters is a waste of four
+            seconds and a GPU.
+          </p>
+          <p class="lede">
+            Whichever backend runs, it returns the same thing: rows, and the region on the
+            page each value was taken from. That contract is what makes provenance
+            possible downstream.
+          </p>
+          <dl class="facts">
+            <div><dt>Backends</dt><dd>pdf_text · spreadsheet · vision</dd></div>
+            <div><dt>Vision model</dt><dd>MonkeyOCR v2 · 0.7B · 4-bit AWQ · ~2 GB VRAM</dd></div>
+            <div><dt>Per value</dt><dd>text, confidence, page, bounding box</dd></div>
+            <div><dt>Refusal</dt><dd>a document yielding no readable rows is rejected, never allowed to replace a mapped chart</dd></div>
+          </dl>
+        </article>
+
+        <article class="chapter" data-slot-trigger="solver">
+          <p class="tag">02 — Verifying</p>
+          <h2 style="margin-top:.9rem">Solvers, not heuristics.</h2>
+          <p class="lede">
+            Three constraints are enforced as constraints rather than checked as rules:
+            debits equal credits, a parent account equals the sum of its children, and a
+            printed total equals what the rows beneath it come to.
+          </p>
+          <p class="lede">
+            When one fails, the system does not report “does not balance”. It solves for
+            which single value could be responsible, ranks the candidates by how plausible
+            the substitution is, and puts them to a person.
+          </p>
+          <dl class="facts">
+            <div><dt>Identities</dt><dd>parity · roll-up · printed totals</dd></div>
+            <div><dt>On failure</dt><dd>error localisation, candidates ranked</dd></div>
+            <div><dt>Never</dt><dd>a candidate applied without a person behind it</dd></div>
+          </dl>
+        </article>
+
+        <article class="chapter" data-slot-trigger="recon">
+          <p class="tag">03 — Reconciling</p>
+          <h2 style="margin-top:.9rem">A matching problem, solved as one.</h2>
+          <p class="lede">
+            Bank reconciliation is posed as a mixed-integer programme rather than matched
+            greedily, so a single receipt clearing three cheques is found instead of
+            missed. Every pair carries its score, because a reviewer overriding a match
+            needs to know whether the solver was certain or reaching.
+          </p>
+          <dl class="facts">
+            <div><dt>Formulation</dt><dd>MILP · CBC solver, shipped with the application</dd></div>
+            <div><dt>Handles</dt><dd>one-to-many and many-to-one splits</dd></div>
+            <div><dt>Output</dt><dd>a statement in the form a reviewer signs</dd></div>
+          </dl>
+        </article>
+
+        <!-- ---------- Interactive parameters ---------- -->
+        <article class="chapter" data-slot-trigger="params">
+          <p class="tag">04 — Parameters</p>
+          <h2 style="margin-top:.9rem">The numbers a firm sets, not the ones we chose.</h2>
+          <p class="lede">
+            None of these are compiled in. Move them and read what changes — these are the
+            real defaults, and the consequence stated beneath each is the real consequence.
+          </p>
+
+          <div class="params">
+            <div>
+              <div class="param__row">
+                <label for="p-conf">Reader confidence floor</label>
+                <output id="o-conf" for="p-conf">0.65</output>
+              </div>
+              <input type="range" id="p-conf" min="40" max="95" value="65" step="1"
+                     aria-describedby="n-conf">
+              <p class="param__note" id="n-conf">
+                Below this, a value is <b>put to a person</b> rather than accepted. Raise it
+                and fewer misreads slip through, at the cost of more interruptions.
+                <b><span id="conf-effect">About 1 value in 40 stops for review.</span></b>
+              </p>
+            </div>
+
+            <div>
+              <div class="param__row">
+                <label for="p-window">Cheque clearing window</label>
+                <output id="o-window" for="p-window">5 days</output>
+              </div>
+              <input type="range" id="p-window" min="0" max="30" value="5" step="1"
+                     aria-describedby="n-window">
+              <p class="param__note" id="n-window">
+                How far either side of a date the solver will look for the other half of a
+                cheque. <b><span id="window-effect">A five-day window pairs same-week clearings and leaves month-end crossings outstanding.</span></b>
+              </p>
+            </div>
+
+            <div>
+              <div class="param__row">
+                <label for="p-benford">Benford sample floor</label>
+                <output id="o-benford" for="p-benford">300</output>
+              </div>
+              <input type="range" id="p-benford" min="50" max="1000" value="300" step="10"
+                     aria-describedby="n-benford">
+              <p class="param__note" id="n-benford">
+                Postings below which the first-digit test <b>refuses to draw a conclusion</b>
+                rather than report noise as a finding.
+                <b><span id="benford-effect">At 300, a 400-posting ledger is testable; a quarter's worth is not.</span></b>
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- ---------- Boundary ---------- -->
+        <article class="chapter" id="boundary" data-slot-trigger="bound">
+          <p class="tag">05 — Boundary</p>
+          <h2 style="margin-top:.9rem">What it does not do.</h2>
+          <p class="lede">
+            A tool that overstates its scope costs a reviewer more than it saves.
+          </p>
+
+          <div class="bound">
+            <h3>It does not produce a cash flow statement</h3>
+            <p>The pack covers the balance sheet, profit and loss, equity, and the notes.</p>
+          </div>
+          <div class="bound">
+            <h3>It does not form an audit opinion</h3>
+            <p>It compiles, reconciles and flags. Every judgement, and the signature, remains the practitioner's.</p>
+          </div>
+          <div class="bound">
+            <h3>It does not read a bad scan silently</h3>
+            <p>Below the confidence floor it stops and asks. A page it cannot read at all is refused.</p>
+          </div>
+          <div class="bound">
+            <h3>It does not build the ledger for you</h3>
+            <p>It begins at a trial balance. Turning raw vouchers into ledgers and a trial balance is upstream work, and is not in this release.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="shell">
+    <div class="foot__base">
+      <span>LedgerIQ · Fifth Schedule · Companies Act 2017</span>
+      <span class="sp"><a href="index.html" style="text-decoration:none">← Overview</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/CustomEase.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lenis/1.1.13/lenis.min.js" defer></script>
+<script src="assets/app.js" defer></script>
+
+<script>
+/* The pinned frame follows the chapter you are reading, and the sliders state
+   the consequence of the value rather than just the value. */
+(function () {
+  const LABELS = {
+    ingest: "M7 · INGEST & SCAN",
+    solver: "M1·2·3 · STATEMENTS",
+    recon:  "M4 · BANK RECONCILIATION",
+    params: "M5 · TAX & WHT",
+    bound:  "M8 · AUDIT ANALYTICS",
+  };
+  const label = document.getElementById("frame-label");
+  const shots = [...document.querySelectorAll("[data-slot]")];
+
+  const show = (slot) => {
+    shots.forEach((img) => img.classList.toggle("is-live", img.dataset.slot === slot));
+    if (LABELS[slot]) label.textContent = LABELS[slot];
+  };
+
+  const io = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) show(entry.target.dataset.slotTrigger);
+    }
+  }, { rootMargin: "-35% 0px -55% 0px" });
+  document.querySelectorAll("[data-slot-trigger]").forEach((c) => io.observe(c));
+
+  /* --- Sliders --------------------------------------------------------- */
+  const bind = (id, out, fmt, effectId, effect) => {
+    const input = document.getElementById(id);
+    const output = document.getElementById(out);
+    const node = document.getElementById(effectId);
+    const paint = () => {
+      const v = Number(input.value);
+      output.textContent = fmt(v);
+      node.textContent = effect(v);
+    };
+    input.addEventListener("input", paint);
+    paint();
+  };
+
+  bind("p-conf", "o-conf", (v) => (v / 100).toFixed(2), "conf-effect", (v) => {
+    if (v <= 50) return "Almost nothing stops — fast, and a misread can reach the statements.";
+    if (v <= 70) return "About 1 value in 40 stops for review. The shipped default.";
+    if (v <= 85) return "Roughly 1 in 12 stops. Slower, and very little gets past.";
+    return "Nearly every scanned value is confirmed by hand. Safe, and rarely worth it.";
+  });
+
+  bind("p-window", "o-window", (v) => (v === 1 ? "1 day" : v + " days"), "window-effect", (v) => {
+    if (v === 0) return "Same-day only. Nothing that takes overnight to clear will pair.";
+    if (v <= 7) return "Pairs same-week clearings and leaves month-end crossings outstanding.";
+    if (v <= 18) return "Catches month-end crossings, at the cost of more fuzzy pairs to review.";
+    return "Very wide. Expect coincidental pairs the reviewer has to reject.";
+  });
+
+  bind("p-benford", "o-benford", (v) => String(v), "benford-effect", (v) => {
+    if (v <= 120) return "A quarter's postings become testable — and small-sample noise starts reading as a finding.";
+    if (v <= 400) return "A 400-posting ledger is testable; a quarter's worth is not. The shipped default.";
+    return "Only a full year of a busy ledger qualifies. Conservative, and defensible in a file.";
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1101 @@
+@import "tailwindcss";
+
+/* =============================================================================
+   LedgerIQ — visual system
+   =============================================================================
+
+   A dense workspace for people who keep it open all day next to a scan. Sized
+   down from Tailwind's defaults deliberately: an accountant wants more rows on
+   screen, not more whitespace.
+
+   The structure of the light theme -- which step is the ground, which is the
+   hairline, which is the text -- was measured from the Figma prototype, and
+   `docs/design/SPEC.md` records the frames. The values themselves have since
+   been re-pointed to the warm palette the web property uses, so that the two
+   halves of the product read as one. Four decisions carry the whole system.
+
+   1. One grotesque, set with tabular figures. The prototype draws every money
+      column in the interface face with lining tabular numerals rather than
+      switching to a monospace, so `.tabular` is a numeric variant here, not a
+      change of family. The serif survives for exactly one register the
+      prototype never opens -- the face of a filed statement -- because that is
+      how a statement is actually set, and the change of voice tells a reviewer
+      they have crossed from a working paper into a deliverable.
+
+   2. The `ink` ramp is semantic, not literal. `ink-50` is always the tone
+      furthest from the text colour and `ink-900` is always the text colour, in
+      both themes. A component written against the ramp therefore themes for
+      free. The dark ramp is hand-tuned rather than an inversion of the light
+      one: inverting a light theme gives you glare, because elevation in the
+      dark means lighter, while in the light it means whiter.
+
+   3. The instrument is dark, the paper is light. Both ramps are shared with
+      the web property in `site/assets/app.css` value for value, so the site a
+      client reads and the application they then open are visibly one product.
+      Light is warm paper and ink; dark is obsidian with jade. Neither is a
+      desaturation of the other -- a warm paper inverted gives a brown screen.
+
+   4. Green is structural, not decorative. A single deep forest `--brand` marks
+      the logo, the active module, and the one committing action on a screen.
+      It is never used to mean "good" -- that is `--validated`, a separate and
+      lighter green -- so the accent never competes with a status.
+   ============================================================================= */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* --- Light: ink on warm paper ---------------------------------------------- */
+
+:root {
+  /* The paper ramp, shared with the web property (site/assets/app.css).
+     Warm rather than the cool grey the prototype used: the site and the
+     application are one product, and a client who has read the one and opened
+     the other should not have to wonder. `--ink-100` is the paper, `--ink-200`
+     the rule printed on it, and `--ink-900` the ink itself. */
+  --ink-50: #fbfaf6;
+  --ink-100: #f4f1ea;
+  --ink-200: #d6cfc0;
+  --ink-300: #c4bcaa;
+  --ink-400: #9c9384;
+  --ink-500: #7d7364;
+  --ink-600: #4b4436;
+  --ink-700: #3a3427;
+  --ink-800: #26211a;
+  --ink-900: #14100a;
+
+  /* Panes and cards sit above the canvas. In the light theme that is the
+     whitest the paper gets, not a pure white -- a pure white pane on a warm
+     ground reads as a hole cut in the page. */
+  --surface: #fffdf9;
+  --raised: #fffdf9;
+
+  /* The ground a scanned page is laid on: the site's `--paper-2`, so the
+     document viewer and the site's paper bands are the same material. */
+  --canvas: #e9e4d9;
+
+  /* The structural accent. Never a status -- see note 4 above. */
+  --brand: #183f2e;
+  --brand-hover: #1f5039;
+  --brand-ink: #ffffff;
+  --champagne: #8a6a2f;
+
+  /* The four statuses, on paper. Deeper than their dark-theme counterparts
+     because they are read against a light ground, but the same four hues the
+     site uses: slate, forest, the reviewer's pen, and amber for a value the
+     reader was unsure of. */
+  --verified: #2a5599;
+  --validated: #2f7d5b;
+  --flagged: #b3261e;
+  --caution: #a36a00;
+
+  /* The prototype sets a status dot and a status word in the same value, so
+     unlike the previous system these are not dropped a rung for text. They are
+     kept as separate tokens because the dark theme does have to lift them, and
+     a component that says `text-flagged-ink` once should stay correct in both
+     themes rather than carrying a `dark:` override. Each measures above 4.5:1
+     on its own wash: flagged 5.29, verified 6.09, validated 4.62, caution 4.71. */
+  --verified-ink: var(--verified);
+  --validated-ink: var(--validated);
+  --flagged-ink: var(--flagged);
+  --caution-ink: var(--caution);
+
+  /* Washes are opaque in the light theme rather than an alpha of the accent.
+     The prototype's badge fills are specific colours, and compositing 9% of
+     the ink over white does not reproduce them. */
+  --verified-wash: #e6ebf5;
+  --validated-wash: #e3ede7;
+  --flagged-wash: #f8e6e2;
+  --caution-wash: #f7edd6;
+
+  /* A wash is too strong to run the width of a table row. These are the much
+     fainter grounds the 3-way match uses to colour a whole line. */
+  --verified-tint: #f5f6fa;
+  --validated-tint: #f4f8f5;
+  --flagged-tint: #fcf4f1;
+  --caution-tint: #fbf7ec;
+
+  --shadow-tint: 62;
+  --shadow-strength: 1;
+  --tracking-ui: 0em;
+
+  color-scheme: light;
+}
+
+/* --- Dark: a night instrument, not an inverted page ------------------------- */
+
+.dark {
+  /* Obsidian basalt, shared with the web property. Cool rather than the green
+     black this used to be -- a ground tinted toward the accent leaves the
+     accent nowhere to stand, and the whole screen reads as one colour. */
+  --ink-50: #0d1116;
+  --ink-100: #07090b;
+  --ink-200: #1c232c;
+  --ink-300: #28313c;
+  --ink-400: #47525f;
+  --ink-500: #6b7784;
+  --ink-600: #9aa6b2;
+  --ink-700: #bcc5ce;
+  --ink-800: #d8dee4;
+  --ink-900: #eef1f4;
+
+  --surface: #0b0f13;
+  --raised: #121821;
+
+  --canvas: #05070a;
+
+  /* Jade stays the brand, because the site's is jade and the two must agree.
+     Champagne carries telemetry and hover instead, so the interface has a
+     second voice and green stops being the only thing on screen. */
+  --brand: #7fd3a8;
+  --brand-hover: #9ae0bd;
+  --brand-ink: #06090c;
+  --champagne: #e2c082;
+
+  --verified: #86adea;
+  --validated: #4f9c78;
+  --flagged: #e8756b;
+  --caution: #e2c082;
+
+  /* On charcoal the accents already measure 6.8 to 9.8 against the ground, so
+     the text tone is the accent. Kept as its own token rather than dropped,
+     so a component can say `text-validated-ink` once and be correct in every
+     theme instead of carrying a `dark:` override. */
+  --verified-ink: var(--verified);
+  --validated-ink: var(--validated);
+  --flagged-ink: var(--flagged);
+  --caution-ink: var(--caution);
+
+  /* Alpha rather than opaque here, and deliberately: on charcoal a wash has to
+     sit over whatever elevation it lands on, and a fixed colour would flatten
+     a badge on a raised card against the same badge on the canvas. */
+  --verified-wash: rgb(134 173 234 / 0.16);
+  --validated-wash: rgb(79 156 120 / 0.18);
+  --flagged-wash: rgb(232 117 107 / 0.15);
+  --caution-wash: rgb(226 192 130 / 0.15);
+
+  --verified-tint: rgb(134 173 234 / 0.07);
+  --validated-tint: rgb(79 156 120 / 0.08);
+  --flagged-tint: rgb(232 117 107 / 0.07);
+  --caution-tint: rgb(226 192 130 / 0.07);
+
+  --shadow-tint: 235;
+  --shadow-strength: 2.6;
+
+  /* Light text on a dark ground optically tightens; a hair of tracking buys it
+     back. Borrowed from Raycast, and it is why their dark UI reads as airy. */
+  --tracking-ui: 0.0055em;
+
+  color-scheme: dark;
+}
+
+/* --- The plate --------------------------------------------------------------
+   A dark scope, opted into by adding the class.
+
+   The workspace chrome used to carry this. It no longer does: the prototype
+   draws a white top bar, and the whole point of the frame-around-the-paper
+   argument was that the frame should not change with the document -- which a
+   white bar over white panes satisfies just as well, with less weight.
+
+   What is left is the sign-in aside, which is a dark panel by design in both
+   themes. Rather than hanging a `dark:` override on each element inside it,
+   this scope re-points the ramp itself: everything within a `.plate` can be
+   written against plain `text-ink-900` / `bg-ink-100` and comes out correct,
+   because inside here those *are* the dark tones.
+
+   The values sit a step above the dark theme's own so that when the whole app
+   is dark the panel still separates from the canvas by elevation. */
+
+.plate {
+  /* The instrument, one step lifted, so that when the whole application is
+     dark this panel still separates from the canvas by elevation. */
+  --ink-50: #161d26;
+  --ink-100: #0b0f14;
+  --ink-200: #212a35;
+  --ink-300: #2e3945;
+  --ink-400: #4e5a68;
+  --ink-500: #72808e;
+  --ink-600: #a2aeb9;
+  --ink-700: #c2cad2;
+  --ink-800: #dbe1e6;
+  --ink-900: #f1f4f6;
+
+  --surface: #101620;
+  --raised: #161d26;
+  --canvas: #0b0f14;
+
+  --brand: #7fd3a8;
+  --brand-hover: #9ae0bd;
+  --brand-ink: #06090c;
+  --champagne: #e2c082;
+
+  --verified: #86adea;
+  --validated: #4f9c78;
+  --flagged: #e8756b;
+  --caution: #e2c082;
+
+  /* On charcoal the accents already measure 6.8 to 9.8 against the ground, so
+     the text tone is the accent. Kept as its own token rather than dropped,
+     so a component can say `text-validated-ink` once and be correct in every
+     theme instead of carrying a `dark:` override. */
+  --verified-ink: var(--verified);
+  --validated-ink: var(--validated);
+  --flagged-ink: var(--flagged);
+  --caution-ink: var(--caution);
+
+  --verified-wash: rgb(134 173 234 / 0.16);
+  --validated-wash: rgb(79 156 120 / 0.18);
+  --flagged-wash: rgb(232 117 107 / 0.15);
+  --caution-wash: rgb(226 192 130 / 0.15);
+
+  --verified-tint: rgb(134 173 234 / 0.07);
+  --validated-tint: rgb(79 156 120 / 0.08);
+  --flagged-tint: rgb(232 117 107 / 0.07);
+  --caution-tint: rgb(226 192 130 / 0.07);
+
+  --shadow-tint: 235;
+  --shadow-strength: 2.6;
+  --tracking-ui: 0.0055em;
+
+  letter-spacing: var(--tracking-ui);
+  color-scheme: dark;
+}
+
+/* --- Tokens exposed to Tailwind -------------------------------------------- */
+
+/* `inline` keeps the var reference in the generated utility instead of
+   resolving it at build time, which is what lets `.dark` re-point it. */
+@theme inline {
+  --font-sans: "Inter Variable", Inter, "Segoe UI", ui-sans-serif, system-ui,
+    sans-serif;
+  /* Kept for the one place a monospace is still right: the raw model output in
+     the pre-flight panel, which is JSON and should look like it. */
+  /* Plex Mono rather than whatever the machine calls monospace. It is the
+     third member of the family already in use, and the readouts it sets --
+     codes, versions, the telemetry rail, the licence line -- are the ones that
+     have to read as measurements taken off an instrument rather than as text.
+     Shipped with the app, so an offline install gets the same face. */
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --font-serif: "IBM Plex Serif", ui-serif, Georgia, "Times New Roman", serif;
+
+  --color-ink-50: var(--ink-50);
+  --color-ink-100: var(--ink-100);
+  --color-ink-200: var(--ink-200);
+  --color-ink-300: var(--ink-300);
+  --color-ink-400: var(--ink-400);
+  --color-ink-500: var(--ink-500);
+  --color-ink-600: var(--ink-600);
+  --color-ink-700: var(--ink-700);
+  --color-ink-800: var(--ink-800);
+  --color-ink-900: var(--ink-900);
+
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-canvas: var(--canvas);
+
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-ink: var(--brand-ink);
+  --color-champagne: var(--champagne);
+
+  --color-verified: var(--verified);
+  --color-validated: var(--validated);
+  --color-flagged: var(--flagged);
+  --color-caution: var(--caution);
+
+  --color-verified-ink: var(--verified-ink);
+  --color-validated-ink: var(--validated-ink);
+  --color-flagged-ink: var(--flagged-ink);
+  --color-caution-ink: var(--caution-ink);
+
+  --color-verified-wash: var(--verified-wash);
+  --color-validated-wash: var(--validated-wash);
+  --color-flagged-wash: var(--flagged-wash);
+  --color-caution-wash: var(--caution-wash);
+
+  --color-verified-tint: var(--verified-tint);
+  --color-validated-tint: var(--validated-tint);
+  --color-flagged-tint: var(--flagged-tint);
+  --color-caution-tint: var(--caution-tint);
+
+  /* A scale built around a 13px body rather than Tailwind's 16px one. The
+     steps are close together on purpose: in a dense tool the jumps that carry
+     hierarchy are weight and colour, and size is the coarsest of the three. */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.0625rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.1875rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.3125rem;
+  --text-lg: 1rem;
+  --text-lg--line-height: 1.4375rem;
+  --text-xl: 1.1875rem;
+  --text-xl--line-height: 1.625rem;
+  --text-2xl: 1.4375rem;
+  --text-2xl--line-height: 1.875rem;
+  --text-3xl: 1.75rem;
+  --text-3xl--line-height: 2.125rem;
+
+  /* Shadows are tinted with the theme's hue and never neutral grey. Grey
+     shadows on a warm ground are the flattest, most default-looking thing in
+     any interface. */
+  --shadow-sink: 0 1px 1px
+    oklch(0.2 0.02 var(--shadow-tint) / calc(0.04 * var(--shadow-strength)));
+  --shadow-raise: 0 1px 2px
+      oklch(0.2 0.02 var(--shadow-tint) / calc(0.05 * var(--shadow-strength))),
+    0 4px 10px -3px
+      oklch(0.2 0.02 var(--shadow-tint) / calc(0.05 * var(--shadow-strength)));
+  --shadow-float: 0 2px 4px
+      oklch(0.2 0.02 var(--shadow-tint) / calc(0.05 * var(--shadow-strength))),
+    0 12px 28px -8px
+      oklch(0.2 0.02 var(--shadow-tint) / calc(0.09 * var(--shadow-strength)));
+
+  /* One in, one out. Interfaces feel responsive when entrances are quick and
+     decelerate, and calm when exits are slower. */
+  --ease-out-quick: cubic-bezier(0.16, 0.84, 0.44, 1);
+  --ease-in-out-soft: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* --- Base -------------------------------------------------------------------
+   Everything that styles a bare element goes inside `@layer base`.
+   Unlayered CSS outranks *every* Tailwind layer, so an unlayered
+   `button { color: inherit }` silently beats `text-ink-50` on a button, and an
+   unlayered `h2 { font-weight: 600 }` beats `font-medium` on a heading. Both
+   are invisible in the source and obvious only on screen -- the first one
+   rendered a filled button as a black rectangle with black text. */
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    line-height: 1.1875rem;
+    letter-spacing: var(--tracking-ui);
+    background: var(--ink-100);
+    color: var(--ink-900);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+
+    /* Switching theme should feel like a light changing, not a page
+       reloading. Only the two properties that actually differ are
+       transitioned; `all` here would drag every hover state along with it. */
+    transition:
+      background-color 220ms var(--ease-in-out-soft),
+      color 220ms var(--ease-in-out-soft);
+  }
+
+  /* Headings inherit the UI face but never its tracking: display sizes need
+     less, not more, and Plex is drawn tight enough already. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.011em;
+    font-weight: 600;
+  }
+
+  /* Native controls do not inherit the document face on their own, and a
+     select that falls back to the system font is the loudest thing on a
+     carefully set screen. */
+  select,
+  input,
+  textarea,
+  button {
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
+}
+
+/* Figures line up in a column or they are unreadable.
+
+   This no longer changes family. The prototype sets its money columns in the
+   interface face and relies on Inter's tabular figures to hold the column,
+   which keeps a figure and the label beside it in the same voice -- a
+   monospace next to a grotesque is a visible seam in every row. `cv09` is
+   Inter's slashed zero: with a lining tabular 0 and a capital O in the same
+   account code, the distinction has to be drawn rather than inferred. */
+.tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "cv09" 1;
+  letter-spacing: 0;
+}
+
+/* A monospace, where one is genuinely wanted: raw model output. */
+.code {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  letter-spacing: 0;
+}
+
+/* The face of a statement, and only the face. */
+.statement {
+  font-family: var(--font-serif);
+  letter-spacing: 0;
+}
+
+.statement .tabular {
+  font-family: var(--font-serif);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: normal;
+}
+
+/* --- Focus ------------------------------------------------------------------
+   One ring, everywhere, and only for keyboard users. The offset is what makes
+   it read as a ring rather than a border thickening. */
+
+:focus-visible {
+  outline: 2px solid var(--verified);
+  outline-offset: 1px;
+  border-radius: 3px;
+}
+
+/* The default ring is invisible against a filled accent button, so those get
+   the inverse treatment. */
+.focus-inset:focus-visible {
+  outline-offset: -3px;
+  outline-color: var(--ink-50);
+}
+
+::selection {
+  background: var(--verified-wash);
+  color: var(--ink-900);
+}
+
+/* --- Scrollbars -------------------------------------------------------------
+   A pane that scrolls three times a minute should not have a chrome-grey bar
+   sitting in it. Thin, themed, and only solid once you are pointing at it. */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-300) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ink-300);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-400);
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* --- Form controls ----------------------------------------------------------
+   Native date inputs are where a themed interface leaks the operating
+   system's own palette, and in a dark theme that leak is a white rectangle.
+   These are pseudo-elements, so no utility can ever target them and they are
+   safe to leave unlayered. */
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 120ms var(--ease-out-quick);
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+.dark input[type="date"]::-webkit-calendar-picker-indicator,
+.dark input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(1) brightness(1.6);
+}
+
+/* Chrome paints its own yellow over autofilled fields and ignores background
+   shorthand; a long inset shadow is the only way to repaint it. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--ink-900);
+  -webkit-box-shadow: 0 0 0 1000px var(--surface) inset;
+  caret-color: var(--ink-900);
+  transition: background-color 100000s ease-in-out 0s;
+}
+
+/* Firefox renders a red glow on every `required` field before the user has
+   typed anything, which reads as an error on a form nobody has touched yet. */
+:invalid {
+  box-shadow: none;
+}
+
+/* --- Motion ----------------------------------------------------------------- */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* A pulse for figures that changed under the user. Colour only -- moving a
+   number a reviewer is reading is worse than not flagging it at all. */
+@keyframes settle {
+  0% {
+    background-color: var(--verified-wash);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.animate-rise {
+  animation: rise 220ms var(--ease-out-quick) both;
+}
+
+/* --- The entrance -----------------------------------------------------------
+   One orchestrated arrival rather than a dozen independent fades. Every part
+   uses the same keyframe and the same easing; only `--enter-delay` differs, so
+   the order is readable in the markup instead of scattered across the file.
+
+   `both` matters. Without it each element paints in its final position for one
+   frame before its delay elapses, which reads as a flash rather than an
+   entrance. */
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.enter {
+  animation: enter 560ms var(--ease-out-quick) both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+
+/* The same entrance, shortened, for panes inside the workspace.
+
+   A display screen is arrived at once and can afford half a second of
+   assembly. A working pane is opened, left, and reopened forty times in an
+   afternoon, and there the same timing stops reading as craft and starts
+   reading as the application being slow to respond to a click. */
+.enter-quick {
+  animation: enter 300ms var(--ease-out-quick) both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+
+/* A word that rises from behind its own edge.
+
+   The mask is the outer span -- `overflow: hidden` on an inline-block clipped
+   to the line box -- and the inner span is what travels. Splitting the line
+   into words rather than animating the block is the whole difference: the eye
+   reads it as type being set, not as a panel sliding in.
+
+   `padding-bottom` with a matching negative margin keeps descenders (p, g, y)
+   from being sheared off by the very mask that makes the effect work. */
+
+.rising {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+  vertical-align: bottom;
+}
+
+.rising > span {
+  display: inline-block;
+  animation: rising-word 720ms var(--ease-out-quick) both;
+  animation-delay: var(--enter-delay, 0ms);
+  will-change: transform;
+}
+
+@keyframes rising-word {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* --- Pointer-tracked depth --------------------------------------------------
+   The stage leans toward the cursor. This is user-driven motion -- it moves
+   only because someone is pointing at it -- so unlike the entrance above it is
+   deliberately preserved under `prefers-reduced-motion`, which asks for an end
+   to motion the user did not ask for, not an end to responsiveness.
+
+   The lean is carried in custom properties that default to zero, so the
+   resting transform below IS the stylesheet's own value. With JavaScript
+   disabled the stack renders exactly as it did before any of this existed;
+   nothing here is a `:hover` that only works once a script has run. */
+
+.stage-stack {
+  transform-style: preserve-3d;
+  transform: rotateX(calc(10deg + var(--lean-y, 0deg)))
+    rotateY(calc(-14deg + var(--lean-x, 0deg)));
+  /* Settling back to rest after the pointer leaves: long and decelerating. */
+  transition: transform 620ms var(--ease-out-quick);
+}
+
+/* While the pointer is actually over the stage, follow it closely. A 620ms
+   ease on every sample would trail the cursor by half a second. */
+.stage-stack[data-tracking="true"] {
+  transition: transform 90ms linear;
+}
+
+/* The front sheet is itself a 3D scene, so its contents sit at different
+   depths and separate from the page as the stack turns. A tilt whose inner
+   parts are all coplanar is a skew, not depth. */
+.stage-card {
+  transform-style: preserve-3d;
+}
+
+/* --- The turn ---------------------------------------------------------------
+   The front sheet has a reverse: the scan on one side, the note it compiles
+   into on the other. Both faces occupy the same grid cell, so the container is
+   as tall as the taller of the two and neither has to be positioned absolutely
+   against a height it cannot know.
+
+   The axis is the sheet's own diagonal -- `rotate3d(1, 1, 0)` -- because a
+   page turned over by hand pivots on a corner. A vertical flip reads as a
+   door and a horizontal one as a calendar; only the diagonal sweeps both the
+   long and the short edge through the perspective and reads as paper.
+
+   It turns on its own, five seconds a face. That is a deliberate reversal of
+   the rule the rest of this panel follows: a sign-in screen is the one surface
+   where nobody is reading yet, and a reverse that only appears under the
+   pointer is a reverse most people never see. Two seconds a turn, so it reads
+   as a page being turned rather than a card being dealt.
+
+   Pointing at it pauses it. Someone who wants to finish reading a face stops
+   it by looking at it, which is the whole interaction -- no control to find,
+   nothing to click. */
+
+.flip {
+  display: grid;
+  transform-style: preserve-3d;
+  animation: auto-turn 14s var(--ease-in-out-soft) 1.6s infinite;
+}
+
+/* Hold whichever face is showing. `paused` freezes the animation exactly where
+   it is rather than resetting it, so the sheet stops mid-thought and resumes
+   from there when the pointer leaves. */
+.stage-stack:hover .flip {
+  animation-play-state: paused;
+}
+
+.flip-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Pre-turned by the same 180, so at the container's turned position the two
+   compose to a full rotation and the reverse reads upright rather than
+   mirrored. */
+.flip-face[data-side="back"] {
+  transform: rotate3d(1, 1, 0, 180deg);
+}
+
+/* 5s front · 2s turn · 5s reverse · 2s turn. The full circle rather than a
+   turn and a return, so the sheet always travels the same way and the motion
+   never reverses into itself. */
+@keyframes auto-turn {
+  0%,
+  35.71% {
+    transform: rotate3d(1, 1, 0, 0deg);
+  }
+  50%,
+  85.71% {
+    transform: rotate3d(1, 1, 0, 180deg);
+  }
+  100% {
+    transform: rotate3d(1, 1, 0, 360deg);
+  }
+}
+
+.animate-fade {
+  animation: fade 160ms var(--ease-out-quick) both;
+}
+
+.animate-settle {
+  animation: settle 1200ms var(--ease-in-out-soft) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --- Print ------------------------------------------------------------------
+   A statement gets printed. When it does, none of the chrome should come with
+   it, and it should be on white regardless of the theme on screen. */
+
+@media print {
+  :root,
+  .dark {
+    --ink-100: white;
+    --surface: white;
+    --ink-900: black;
+    color-scheme: light;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* =============================================================================
+   The display register
+   =============================================================================
+
+   Everything below belongs to the screens a person *looks at* rather than works
+   in: sign in, the engagement list, an empty state, the panel that runs a module
+   for the first time. Those are the product's front of house, and they share
+   their language with the web property — mono labels in brackets, a serif line
+   set large, one accent, and a film of grain over the whole thing.
+
+   None of it is applied to the working panes. A magnetic cursor over a ledger
+   grid and an inertial scroll inside a ten-thousand row virtualiser are both
+   worse than nothing: the first fights the pointer a reviewer is aiming with,
+   and the second fights the windowing that makes the grid possible at all.
+   ============================================================================= */
+
+/* --- Film grain -------------------------------------------------------------
+   One 128px tile of static, tiled and held still. A canvas would cost a repaint
+   per frame for something that must never actually be noticed. */
+
+.grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* --- Dual-layer rolling text -------------------------------------------------
+   Two stacked copies of the label, sliding by exactly one line box on hover.
+   The mask height and the travel come from one variable: at `1em` the cap
+   height of a tracked uppercase label overflows the mask and every word loses
+   its feet, which is the bug this variable exists to prevent. */
+
+.roll {
+  --roll: 1.35em;
+  display: inline-block;
+  overflow: hidden;
+  height: var(--roll);
+  line-height: var(--roll);
+  vertical-align: bottom;
+}
+
+.roll > span {
+  display: block;
+  line-height: var(--roll);
+  transition: transform 480ms var(--ease-out-quick);
+}
+
+a:hover > .roll > span,
+button:hover:not(:disabled) > .roll > span {
+  transform: translateY(calc(var(--roll) * -1));
+}
+
+/* --- The vertical telemetry rail --------------------------------------------
+   Fixed to the edge of a display screen. Hidden below the width at which it
+   would start eating the reading column rather than framing it. */
+
+.rail {
+  position: fixed;
+  top: 50%;
+  z-index: 40;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.rail--left {
+  left: 0.75rem;
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.rail--right {
+  right: 0.75rem;
+  transform: translateY(-50%);
+}
+
+@media (max-width: 1180px) {
+  .rail {
+    display: none;
+  }
+}
+
+/* --- Display type ------------------------------------------------------------
+   A serif line set larger than anything in the workspace, and fluid so it holds
+   its proportion from a 1280px laptop to a 4K panel without a breakpoint per
+   step. */
+
+.display {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  line-height: 1.03;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+  font-size: clamp(2rem, 1.2rem + 2.6vw, 3.4rem);
+}
+
+.display--sm {
+  font-size: clamp(1.55rem, 1.1rem + 1.5vw, 2.3rem);
+}
+
+/* An emphasis inside a display line takes the accent and the italic together;
+   either alone reads as an accident. */
+.display em {
+  font-style: italic;
+  color: var(--brand);
+}
+
+.dark .display em {
+  color: var(--brand);
+}
+
+/* --- Switching module --------------------------------------------------------
+   The pane arrives rather than appearing. Four hundredths of a second of travel
+   and a fifth of a second of fade: enough that the eye registers a change of
+   place, short enough that a reviewer clicking through four modules in a row
+   never waits for it.
+
+   Deliberately an entrance and nothing more. The trial balance below is
+   virtualised, and anything tied to its scroll position fights the windowing
+   that makes ten thousand rows possible at all. */
+
+.screen-swap {
+  animation: screen-swap 260ms var(--ease-out-quick) both;
+}
+
+@keyframes screen-swap {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* =============================================================================
+   The workstation
+   =============================================================================
+
+   What separates an instrument from an admin panel is mostly what sits *behind*
+   the data: an architectural grid, a phosphor glow where the work is, glass
+   rather than flat fills, and figures that arrive rather than appear.
+
+   All of it is paint and entrance. None of it reads scroll position, because
+   the trial balance is virtualised and anything bound to its scroll fights the
+   windowing that lets it hold ten thousand rows.
+   ============================================================================= */
+
+/* --- The canvas ------------------------------------------------------------ */
+
+.canvas {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Architectural rules, at the threshold of visible. On a flat obsidian ground
+   they are the difference between a surface and a void. */
+.canvas::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.03) 1px, transparent 1px);
+  background-size: 64px 32px;
+}
+
+:root:not(.dark) .canvas::before {
+  background-image:
+    linear-gradient(to right, rgb(20 16 10 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(20 16 10 / 0.035) 1px, transparent 1px);
+}
+
+/* Phosphor. A single soft bloom where the work happens, so the middle of the
+   window has depth instead of being the same flat black as its edges. */
+.canvas::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(55% 42% at 50% 42%, var(--brand) 0%, transparent 62%),
+    radial-gradient(42% 36% at 88% 82%, var(--champagne) 0%, transparent 66%);
+  opacity: 0.06;
+}
+
+.dark .canvas::after {
+  opacity: 0.09;
+}
+
+/* A working pane.
+ *
+ * No ground of its own. The three panes of the compilation screen sit on one
+ * continuous canvas, so the ruled grid and the glow run under all of them
+ * uninterrupted rather than being chopped into three by two fills a shade
+ * apart -- which is what a plotting surface does and what a stack of cards
+ * does not.
+ *
+ * What still separates them is what always did: the resize handles, the pane
+ * borders, and each pane's own header band. Those are opaque on purpose, as
+ * are the table's sticky head and foot, because rows visibly scrolling behind
+ * a column heading is a defect and not depth. */
+.pane {
+  background: transparent;
+}
+
+/* --- Glass ------------------------------------------------------------------
+   A hairline that lights up under the pointer. The border carries the state,
+   not a shadow: a card that grows a shadow on hover reads as lifting off the
+   page, and these are set into it. */
+
+.glass {
+  background: rgb(18 22 28 / 0.62);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid rgb(255 255 255 / 0.07);
+  transition:
+    border-color 320ms var(--ease-out-quick),
+    background-color 320ms var(--ease-out-quick);
+}
+
+:root:not(.dark) .glass {
+  background: rgb(255 253 249 / 0.72);
+  border-color: rgb(20 16 10 / 0.08);
+}
+
+.glass:hover {
+  border-color: rgb(226 192 130 / 0.35);
+}
+
+/* --- Live telemetry --------------------------------------------------------- */
+
+.phosphor {
+  position: relative;
+}
+
+.phosphor::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  animation: phosphor 2.6s var(--ease-in-out-soft) infinite;
+}
+
+@keyframes phosphor {
+  0% {
+    box-shadow: 0 0 0 0 currentColor;
+    opacity: 0.55;
+  }
+  70% {
+    box-shadow: 0 0 0 7px transparent;
+    opacity: 0;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+    opacity: 0;
+  }
+}
+
+/* --- The command palette ----------------------------------------------------
+   Spring physics on the way in, because a panel that decelerates into place
+   reads as physical and one that eases linearly reads as a div appearing. */
+
+.palette {
+  animation: palette 380ms cubic-bezier(0.75, 0, 0.25, 1) both;
+}
+
+@keyframes palette {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.scrim {
+  animation: fade 220ms var(--ease-out-quick) both;
+  backdrop-filter: blur(3px);
+}
+
+/* One live segment, for the gate currently being worked. */
+.breathe {
+  animation: breathe 2.4s var(--ease-in-out-soft) infinite;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breathe,
+  .phosphor::after {
+    animation: none;
+  }
+}

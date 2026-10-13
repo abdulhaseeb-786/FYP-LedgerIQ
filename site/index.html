@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LedgerIQ — Statutory compilation, on the machine it runs on</title>
+<meta name="description" content="LedgerIQ compiles a statutory financial statement pack from scanned ledgers. Every figure carries the page and the co-ordinates it was read from. Nothing leaves the building.">
+<meta name="theme-color" content="#07090b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+
+<div class="rail rail--left" aria-hidden="true"><b>[</b> LEDGERIQ · FIFTH SCHEDULE · CO. ACT 2017 <b>]</b></div>
+<div class="rail rail--right" data-rail aria-hidden="true"><b>[</b> Σ DR − Σ CR = Δ 90,000 <b>]</b></div>
+
+<div class="status-pill" role="status" aria-live="polite">
+  <span class="beacon" aria-hidden="true"></span>
+  Status: <em data-pill-label>Overview</em>
+</div>
+
+<header class="nav">
+  <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span> LedgerIQ</a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="console.html" class="opt"><span class="roll"><span>Console</span><span>Console</span></span></a>
+    <a href="specs.html" class="opt"><span class="roll"><span>Specification</span><span>Specification</span></span></a>
+    <a href="archive.html" class="opt"><span class="roll"><span>Provenance</span><span>Provenance</span></span></a>
+    <a href="download.html"><span class="roll"><span>Get the app</span><span>Get the app</span></span></a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ================================ HERO ================================ -->
+<section class="hero" data-section="Overview">
+  <div class="shell">
+    <p class="tag">Statutory compilation · runs offline · Windows</p>
+    <h1 data-reveal style="margin-top:1.6rem">
+      <span class="rw"><i>Every</i></span> <span class="rw"><i>figure</i></span>
+      <span class="rw"><i>points</i></span> <span class="rw"><i>back</i></span>
+      <span class="rw"><i>to</i></span>
+      <em><span class="rw"><i>the</i></span> <span class="rw"><i>pixel</i></span>
+      <span class="rw"><i>it</i></span> <span class="rw"><i>came</i></span>
+      <span class="rw"><i>from.</i></span></em>
+    </h1>
+
+    <div class="hero-meta">
+      <span>M1–M9 · nine modules</span>
+      <span>4-bit quantised vision</span>
+      <span>MILP reconciliation</span>
+      <span>0 outbound calls</span>
+    </div>
+
+    <div class="hero-cta">
+      <a class="btn btn--solid" href="download.html" data-magnetic>
+        <span class="roll"><span>Download for Windows</span><span>Download for Windows</span></span>
+      </a>
+      <a class="btn" href="console.html" data-magnetic>
+        <span class="roll"><span>Open the console</span><span>Open the console</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== MANIFESTO ============================== -->
+<section class="band" data-section="Manifesto">
+  <div class="shell">
+    <div class="manifesto">
+      <div class="manifesto__spine">
+        <p class="tag">The division of labour</p>
+      </div>
+      <div>
+        <p class="manifesto__statement" data-reveal>
+          <span class="rw"><i>The</i></span> <span class="rw"><i>model</i></span>
+          <span class="rw"><i>reads</i></span> <span class="rw"><i>the</i></span>
+          <span class="rw"><i>page.</i></span>
+          <span class="rw"><i>It</i></span> <span class="rw"><i>is</i></span>
+          <em><span class="rw"><i>never</i></span></em>
+          <span class="rw"><i>allowed</i></span> <span class="rw"><i>to</i></span>
+          <span class="rw"><i>do</i></span> <span class="rw"><i>the</i></span>
+          <span class="rw"><i>arithmetic.</i></span>
+        </p>
+
+        <p class="lede" style="margin-top:2rem">
+          A vision model recognises characters, and its job ends there. Everything
+          downstream — parity, roll-ups against parent accounts, printed totals — is
+          a deterministic solver. That is the difference between a figure that is
+          probably right and one a partner will sign.
+        </p>
+
+        <div class="metrics">
+          <div>
+            <div class="k">0.62</div>
+            <div class="v">the confidence below which a value is not guessed at, but put to a human</div>
+          </div>
+          <div>
+            <div class="k">= 0.00</div>
+            <div class="v">the parity a pack must reach before it can be issued — enforced, not advisory</div>
+          </div>
+          <div>
+            <div class="k">300</div>
+            <div class="v">postings below which the Benford test refuses to draw a conclusion</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ CHAPTER RUNS ============================ -->
+<section data-section="Modules">
+  <div class="shell" style="padding-bottom:clamp(2rem,5vh,3.5rem)">
+    <p class="tag">Chapter runs</p>
+    <h2 style="font-size:var(--step-3); max-width:20ch; margin-top:1.2rem">
+      One ledger. Four review modules reading from it.
+    </h2>
+  </div>
+
+  <div class="svc-cols">
+    <article class="svc" aria-label="Ingest and scan">
+      <div class="svc__media"><img src="img/working-files.webp" alt="" loading="lazy" width="1920" height="1200"></div>
+      <div class="svc__inner">
+        <span class="svc__index">01 / M7</span>
+        <h3 class="svc__title">Ingest &amp; scan</h3>
+        <div class="svc__body">
+          <p>
+            PDF text layers, spreadsheets, and photographed pages through a locally
+            hosted vision model. Every upload reports the rows it read, the rows it
+            skipped, and the column mapping it inferred — verbatim.
+          </p>
+          <table class="spec">
+            <tr><td>Backends</td><td>pdf_text · spreadsheet · vision</td></tr>
+            <tr><td>Model</td><td>MonkeyOCR v2 · 0.7B · 4-bit AWQ</td></tr>
+            <tr><td>Refusal</td><td>no readable rows → upload rejected</td></tr>
+          </table>
+        </div>
+      </div>
+    </article>
+
+    <article class="svc" aria-label="Bank reconciliation">
+      <div class="svc__media"><img src="img/bank.webp" alt="" loading="lazy" width="1920" height="1200"></div>
+      <div class="svc__inner">
+        <span class="svc__index">02 / M4</span>
+        <h3 class="svc__title">Bank reconciliation</h3>
+        <div class="svc__body">
+          <p>
+            Statement against cash book, including one-to-many splits, solved as a
+            mixed-integer programme rather than matched greedily. Every pair carries
+            the score behind it, because a reviewer overriding one needs to know
+            whether the solver was certain or reaching.
+          </p>
+          <table class="spec">
+            <tr><td>Solver</td><td>MILP · CBC</td></tr>
+            <tr><td>Window</td><td>0–30 days, client configurable</td></tr>
+            <tr><td>Output</td><td>bridge to an arithmetic identity</td></tr>
+          </table>
+        </div>
+      </div>
+    </article>
+
+    <article class="svc" aria-label="Three-way matching">
+      <div class="svc__media"><img src="img/three-way.webp" alt="" loading="lazy" width="1920" height="1200"></div>
+      <div class="svc__inner">
+        <span class="svc__index">03 / M6</span>
+        <h3 class="svc__title">Three-way match</h3>
+        <div class="svc__body">
+          <p>
+            Order, receipt and invoice compared after conversion to a common base
+            unit — sixty cartons against fourteen hundred and forty pieces is a
+            match, and it is the case most systems get wrong.
+          </p>
+          <table class="spec">
+            <tr><td>Verdicts</td><td>matched · partial · price variance</td></tr>
+            <tr><td>Units</td><td>normalised before comparison</td></tr>
+            <tr><td>Valued</td><td>quantity and price variance, in PKR</td></tr>
+          </table>
+        </div>
+      </div>
+    </article>
+
+    <article class="svc" aria-label="Audit analytics">
+      <div class="svc__media"><img src="img/journals.webp" alt="" loading="lazy" width="1920" height="1200"></div>
+      <div class="svc__inner">
+        <span class="svc__index">04 / M8</span>
+        <h3 class="svc__title">Audit analytics</h3>
+        <div class="svc__body">
+          <p>
+            ISA 520 analytical procedures beside ISA 240 journal testing. Entries are
+            ranked by the rules that fired, with an isolation forest only breaking
+            ties — nothing is ever labelled fraudulent.
+          </p>
+          <table class="spec">
+            <tr><td>Distribution</td><td>Benford first-digit · χ² and MAD</td></tr>
+            <tr><td>Model</td><td>isolation forest, tie-break only</td></tr>
+            <tr><td>Floor</td><td>300 postings, else no conclusion</td></tr>
+          </table>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ============================ THE PAPER ============================ -->
+<section class="band doc" data-section="Traceability">
+  <div class="shell">
+    <p class="tag">The part that is novel</p>
+    <h2 style="margin-top:1.2rem">Circle it on the page. Find it in the workbook.</h2>
+    <p class="lede" style="margin-top:1.4rem">
+      Export a spreadsheet from any OCR tool and you get numbers. Export from LedgerIQ
+      and every cell carries the page it came from, the co-ordinates of the region,
+      the model's confidence in it, and whether a human confirmed it. A reviewer can
+      tie any figure back to the paper without opening the paper.
+    </p>
+
+    <div class="plate" style="margin-top:clamp(2.5rem,6vh,4rem)">
+      <div class="plate__bar"><i></i><i></i><i></i><span>TrialBalance_FY2025.pdf → audit-pack.xlsx</span></div>
+      <svg viewBox="0 0 1000 340" role="img" style="width:100%;height:auto;background:#fff"
+           aria-label="A scanned trial balance line with its figure boxed in red, linked to the same figure in a workbook cell carrying the page, bounding box, confidence and verification state.">
+        <rect x="28" y="26" width="420" height="288" rx="6" fill="#f4f1ea" stroke="#d6cfc0"/>
+        <text x="52" y="60" font-family="IBM Plex Serif, serif" font-size="15" font-weight="600" fill="#14100a">ALPHA CORPORATION (PVT.) LTD.</text>
+        <text x="52" y="80" font-family="IBM Plex Serif, serif" font-size="11.5" font-style="italic" fill="#7d7364">Trial Balance as at 30 June 2025 — PKR</text>
+        <line x1="52" y1="94" x2="424" y2="94" stroke="#d6cfc0"/>
+        <g font-family="IBM Plex Serif, serif" font-size="12.5" fill="#4b4436">
+          <text x="52" y="122">1020</text><text x="104" y="122">Cash in hand</text><text x="424" y="122" text-anchor="end">184,500</text>
+          <text x="52" y="150">1031</text><text x="104" y="150">HBL Current A/c 0291</text><text x="424" y="150" text-anchor="end">2,415,200</text>
+          <text x="52" y="178" fill="#14100a">1210</text><text x="104" y="178" fill="#14100a">Trade debts — unsecured</text>
+          <text x="424" y="178" text-anchor="end" font-weight="600" fill="#14100a">6,842,710</text>
+          <text x="52" y="206">1610</text><text x="104" y="206">Prepaid insurance</text><text x="424" y="206" text-anchor="end">360,000</text>
+          <text x="52" y="234">2010</text><text x="104" y="234">Trade creditors</text><text x="424" y="234" text-anchor="end">4,118,900</text>
+        </g>
+        <rect x="352" y="162" width="80" height="22" rx="3" fill="none" stroke="#b3261e" stroke-width="2"/>
+        <path d="M436 173 C 500 173, 500 150, 566 150" fill="none" stroke="#b3261e" stroke-width="1.6" stroke-dasharray="5 4"/>
+        <circle cx="566" cy="150" r="3.5" fill="#b3261e"/>
+        <rect x="586" y="26" width="386" height="288" rx="6" fill="#fff" stroke="#d6cfc0"/>
+        <rect x="586" y="26" width="386" height="30" fill="#e9e4d9"/>
+        <text x="606" y="46" font-family="IBM Plex Mono, monospace" font-size="10" letter-spacing="1" fill="#7d7364">AUDIT-PACK.XLSX — WORKING TB</text>
+        <line x1="586" y1="86" x2="972" y2="86" stroke="#e9e4d9"/>
+        <g font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#4b4436">
+          <text x="606" y="110">1020</text><text x="672" y="110">Cash in hand</text><text x="948" y="110" text-anchor="end">184,500</text>
+          <text x="606" y="136">1031</text><text x="672" y="136">HBL Current</text><text x="948" y="136" text-anchor="end">2,415,200</text>
+          <text x="606" y="188">1610</text><text x="672" y="188">Prepaid ins.</text><text x="948" y="188" text-anchor="end">360,000</text>
+          <text x="606" y="214">2010</text><text x="672" y="214">Trade creditors</text><text x="948" y="214" text-anchor="end">4,118,900</text>
+        </g>
+        <rect x="596" y="142" width="366" height="26" rx="4" fill="#fbe9e6" stroke="#b3261e" stroke-width="1.4"/>
+        <g font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#14100a">
+          <text x="606" y="160">1210</text><text x="672" y="160">Trade debts</text>
+          <text x="948" y="160" text-anchor="end" font-weight="500">6,842,710</text>
+        </g>
+        <rect x="596" y="236" width="366" height="62" rx="5" fill="#f4f1ea" stroke="#d6cfc0"/>
+        <text x="610" y="257" font-family="IBM Plex Mono, monospace" font-size="9.5" letter-spacing=".08em" fill="#7d7364">CELL NOTE</text>
+        <text x="610" y="275" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#4b4436">source: TrialBalance_FY2025.pdf p3</text>
+        <text x="610" y="290" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#4b4436">bbox: [412,188,486,201] · conf 0.62 · verified</text>
+      </svg>
+    </div>
+
+    <p style="margin-top:2rem">
+      <a class="btn btn--paper" href="specs.html" data-magnetic>
+        <span class="roll"><span>Read the specification</span><span>Read the specification</span></span>
+      </a>
+    </p>
+  </div>
+</section>
+
+<!-- ============================ PINNED SLIDE ============================ -->
+<section class="pin" data-parallax data-section="Human in the loop">
+  <div class="pin__bg"><img src="img/compilation.webp" alt="" loading="lazy" width="1920" height="1200"></div>
+  <div class="pin__content">
+    <div class="shell">
+      <p class="tag">Human in the loop</p>
+      <h2 data-reveal style="margin-top:1.2rem">
+        <span class="rw"><i>“Is</i></span> <span class="rw"><i>this</i></span>
+        <span class="rw"><i>a</i></span> <span class="rw"><i>7,</i></span>
+        <span class="rw"><i>or</i></span> <span class="rw"><i>a</i></span>
+        <span class="rw"><i>1?”</i></span>
+      </h2>
+      <p class="lede" style="margin-top:1.6rem">
+        OCR misreads. Every honest system built on it misreads. Most tools commit to a
+        guess and move on, and the error surfaces three steps later as a trial balance
+        that will not cast.
+      </p>
+      <ul class="bullets">
+        <li data-n="01">The reader records a confidence per value, not per page — a page is right or wrong one figure at a time.</li>
+        <li data-n="02">Below the threshold the value is put to a person with the cropped region beside it, never guessed.</li>
+        <li data-n="03">The solver states what it expects independently, so the two can be compared rather than trusted.</li>
+        <li data-n="04">The original read is retained whatever the reviewer decides, and the decision enters the audit trail.</li>
+      </ul>
+      <p style="margin-top:2.4rem">
+        <a class="btn" href="console.html" data-magnetic>
+          <span class="roll"><span>Run the check yourself</span><span>Run the check yourself</span></span>
+        </a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== CLOSE ============================== -->
+<section class="band" data-section="Get the app">
+  <div class="shell shell--tight" style="text-align:center">
+    <p class="tag">Windows · 64-bit</p>
+    <h2 style="font-size:var(--step-4); margin:1.4rem auto 0; max-width:16ch">
+      Compile a pack from your own trial balance.
+    </h2>
+    <p class="lede" style="margin:1.6rem auto 0">
+      One installer, carrying its own runtime, its own model and its own reference
+      data. No account, no server, nothing to sign up for.
+    </p>
+    <p style="margin-top:2.6rem; display:flex; gap:.8rem; justify-content:center; flex-wrap:wrap">
+      <a class="btn btn--solid" href="download.html" data-magnetic>
+        <span class="roll"><span>Download LedgerIQ</span><span>Download LedgerIQ</span></span>
+      </a>
+      <a class="btn" href="archive.html" data-magnetic>
+        <span class="roll"><span>Provenance</span><span>Provenance</span></span>
+      </a>
+    </p>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="shell">
+    <div class="foot__grid">
+      <div>
+        <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span> LedgerIQ</a>
+        <p class="lede" style="font-size:var(--step--1); margin-top:1rem; max-width:34ch">
+          Statutory financial statements compiled from messy documents, entirely on the
+          machine it runs on.
+        </p>
+      </div>
+      <div>
+        <h4>Product</h4>
+        <ul>
+          <li><a href="console.html">Verification console</a></li>
+          <li><a href="specs.html">Specification</a></li>
+          <li><a href="archive.html">Provenance</a></li>
+          <li><a href="download.html">Download</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Reference</h4>
+        <ul>
+          <li><a href="engineering.html">Engineering notes</a></li>
+          <li><a href="specs.html#boundary">What it does not do</a></li>
+          <li><a href="mailto:hello@ledgeriq.pk">hello@ledgeriq.pk</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot__base">
+      <span>Fifth Schedule · Companies Act 2017</span>
+      <span class="sp">Development build · licence checks reported, not enforced</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ===================== VERIFICATION CONSOLE ===================== -->
+<button class="console-launch" data-console-open aria-expanded="false" aria-controls="console" data-magnetic>
+  <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+  <span class="roll"><span>Verification</span><span>Verification</span></span>
+  <span class="dot" aria-hidden="true"></span>
+</button>
+
+<aside class="console" id="console" data-console aria-hidden="true" aria-label="Character verification console">
+  <div class="console__head">
+    <span>Source crop · character verification</span>
+    <button type="button" data-console-close aria-label="Close the console">✕</button>
+  </div>
+  <div class="console__body">
+    <div class="orb" aria-hidden="true"></div>
+    <div class="crop" data-crop>6,842,7<mark>?</mark>0</div>
+    <dl class="kv">
+      <div><dt>Page · bbox</dt><dd>3 · 412,188,486,201</dd></div>
+      <div><dt>Model read</dt><dd>6,842,710 (0.62)</dd></div>
+      <div><dt>Solver expects</dt><dd>6,842,710</dd></div>
+      <div><dt>Imbalance</dt><dd class="flag" data-delta>Δ 90,000</dd></div>
+    </dl>
+    <div class="console__actions">
+      <button class="btn btn--solid" type="button" data-accept>Accept 710</button>
+      <button class="btn" type="button" data-type>Type value…</button>
+    </div>
+    <div class="console__log" data-console-log aria-live="polite">
+      <div>reader flagged 1 value below 0.65 confidence</div>
+    </div>
+  </div>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/CustomEase.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lenis/1.1.13/lenis.min.js" defer></script>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,1655 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LedgerIQ</title>
+    <meta
+      name="description"
+      content="Statutory financial statements compiled from scanned documents, entirely on the machine it runs on."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&display=swap"
+    />
+    <style>
+      /* ===================================================================
+         LedgerIQ — the page
+
+         The palette is a marked-up ledger: ink, paper, red pen, ledger green,
+         and one petrol blue that belongs to the instrument rather than to the
+         paper. The display face is IBM Plex Serif because that is the voice a
+         filed statement is set in, and the change of voice between the serif
+         and the mono is the whole argument of the product in one gesture.
+
+         The stage is dark in both themes, exactly as the application's own
+         chrome is: it is the instrument, and an instrument that changes colour
+         with the room stops reading as one.
+         =================================================================== */
+
+      :root {
+        --paper: #f7f4ef;
+        --paper-2: #efeae1;
+        --paper-3: #e4ddd1;
+        --rule: #d9d1c4;
+        --rule-soft: #e7e1d6;
+
+        --ink: #171208;
+        --ink-2: #443b2a;
+        --ink-3: #6b6151;
+        --ink-4: #938974;
+
+        --petrol: #1a6182;
+        --petrol-ink: #12485f;
+        --green: #2c7350;
+        --red: #a63a25;
+        --ochre: #8a5e17;
+
+        /* The stage keeps its own set. These never flip. */
+        --stage: #0e141a;
+        --stage-2: #141c24;
+        --stage-3: #1b2530;
+        --stage-rule: #26323e;
+        --stage-ink: #eef3f7;
+        --stage-ink-2: #9fb0bf;
+        --stage-ink-3: #6d8093;
+        --stage-petrol: #6bb9dc;
+        --stage-green: #6ed3a2;
+        --stage-red: #e8836b;
+        --stage-ochre: #dcae60;
+
+        --shadow-lift: 0 1px 2px rgb(23 18 8 / 0.05), 0 10px 26px -12px rgb(23 18 8 / 0.16);
+        --measure: 34rem;
+
+        color-scheme: light;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --paper: #171e25;
+          --paper-2: #1c242c;
+          --paper-3: #232d37;
+          --rule: #303c48;
+          --rule-soft: #27313b;
+
+          --ink: #eef2f6;
+          --ink-2: #c2ccd5;
+          --ink-3: #93a1ad;
+          --ink-4: #6d7c89;
+
+          --petrol: #6bb9dc;
+          --petrol-ink: #9ad3ec;
+          --green: #6ed3a2;
+          --red: #e8836b;
+          --ochre: #dcae60;
+
+          --shadow-lift: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 30px -12px rgb(0 0 0 / 0.6);
+
+          color-scheme: dark;
+        }
+      }
+
+      :root[data-theme="dark"] {
+        --paper: #171e25;
+        --paper-2: #1c242c;
+        --paper-3: #232d37;
+        --rule: #303c48;
+        --rule-soft: #27313b;
+
+        --ink: #eef2f6;
+        --ink-2: #c2ccd5;
+        --ink-3: #93a1ad;
+        --ink-4: #6d7c89;
+
+        --petrol: #6bb9dc;
+        --petrol-ink: #9ad3ec;
+        --green: #6ed3a2;
+        --red: #e8836b;
+        --ochre: #dcae60;
+
+        --shadow-lift: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 30px -12px rgb(0 0 0 / 0.6);
+
+        color-scheme: dark;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: "IBM Plex Serif", ui-serif, Georgia, serif;
+        font-weight: 600;
+        line-height: 1.14;
+        letter-spacing: -0.015em;
+        text-wrap: balance;
+        margin: 0;
+      }
+
+      p {
+        margin: 0;
+        max-width: var(--measure);
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .num {
+        font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+        font-variant-numeric: tabular-nums;
+        font-feature-settings: "zero" 1;
+      }
+
+      .eyebrow {
+        font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+        font-size: 0.6875rem;
+        font-weight: 500;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: var(--ink-4);
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--petrol);
+        outline-offset: 2px;
+        border-radius: 3px;
+      }
+
+      .wrap {
+        width: min(100% - 2.5rem, 74rem);
+        margin-inline: auto;
+      }
+
+      /* --- Masthead ---------------------------------------------------- */
+
+      .masthead {
+        position: sticky;
+        top: 0;
+        z-index: 60;
+        background: color-mix(in srgb, var(--paper) 86%, transparent);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid transparent;
+        transition: border-color 200ms ease;
+      }
+
+      .masthead[data-stuck="true"] {
+        border-bottom-color: var(--rule);
+      }
+
+      .masthead .wrap {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        height: 3.5rem;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        text-decoration: none;
+      }
+
+      .brand span {
+        font-weight: 400;
+        color: var(--ink-4);
+      }
+
+      .masthead nav {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+      }
+
+      .masthead nav a {
+        font-size: 0.875rem;
+        color: var(--ink-3);
+        text-decoration: none;
+        transition: color 120ms ease;
+      }
+
+      .masthead nav a:hover {
+        color: var(--ink);
+      }
+
+      @media (max-width: 46rem) {
+        .masthead nav a {
+          display: none;
+        }
+      }
+
+      .theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2rem;
+        height: 2rem;
+        border: 1px solid var(--rule);
+        border-radius: 0.5rem;
+        background: transparent;
+        color: var(--ink-3);
+        cursor: pointer;
+        transition:
+          color 120ms ease,
+          border-color 120ms ease;
+      }
+
+      .theme-toggle:hover {
+        color: var(--ink);
+        border-color: var(--ink-4);
+      }
+
+      /* --- Section rhythm ----------------------------------------------- */
+
+      section {
+        padding-block: clamp(4rem, 9vw, 7.5rem);
+      }
+
+      .lede {
+        max-width: 40rem;
+      }
+
+      .lede h2 {
+        font-size: clamp(1.75rem, 3.6vw, 2.6rem);
+        margin-bottom: 1rem;
+      }
+
+      .lede p + p {
+        margin-top: 1rem;
+      }
+
+      .lede p {
+        color: var(--ink-2);
+        font-size: 1.0625rem;
+      }
+
+      /* --- Hero ---------------------------------------------------------- */
+
+      .hero {
+        padding-top: clamp(2.5rem, 6vw, 4.5rem);
+        padding-bottom: clamp(3rem, 7vw, 6rem);
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: clamp(2.5rem, 5vw, 4rem);
+        align-items: center;
+      }
+
+      @media (min-width: 62rem) {
+        .hero-grid {
+          grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+        }
+      }
+
+      .hero h1 {
+        font-size: clamp(2.1rem, 4.1vw, 3.35rem);
+        margin-block: 1.25rem 1.5rem;
+      }
+
+      .hero h1 em {
+        font-style: italic;
+        color: var(--petrol);
+      }
+
+      .hero-sub {
+        color: var(--ink-2);
+        font-size: 1.125rem;
+      }
+
+      .hero-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--rule);
+      }
+
+      .hero-meta div {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+      }
+
+      .hero-meta b {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-variant-numeric: tabular-nums;
+        font-size: 1.25rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+
+      .hero-meta small {
+        font-size: 0.75rem;
+        color: var(--ink-4);
+      }
+
+      /* --- The stage ------------------------------------------------------
+         Always dark. Its own token set, so it never follows the page theme. */
+
+      .stage {
+        position: relative;
+        background: var(--stage);
+        border: 1px solid var(--stage-rule);
+        border-radius: 1rem;
+        padding: clamp(1.75rem, 3.5vw, 3rem);
+        min-height: 26rem;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        color: var(--stage-ink);
+        box-shadow:
+          0 0 0 1px rgb(0 0 0 / 0.35),
+          0 30px 70px -38px rgb(0 0 0 / 0.7);
+      }
+
+      .stage::before {
+        /* Ruled ledger ground, faded at the edges. */
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(to right, var(--stage-rule) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--stage-rule) 1px, transparent 1px);
+        background-size: 58px 29px;
+        opacity: 0.55;
+        -webkit-mask-image: radial-gradient(120% 88% at 50% 30%, #000 6%, transparent 74%);
+        mask-image: radial-gradient(120% 88% at 50% 30%, #000 6%, transparent 74%);
+        pointer-events: none;
+      }
+
+      .stage::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(64% 42% at 50% 26%, rgb(107 185 220 / 0.16), transparent 72%);
+        pointer-events: none;
+      }
+
+      /* The 3D page stack. Real perspective, real Z. */
+      .deck {
+        position: relative;
+        width: min(100%, 25rem);
+        perspective: 1500px;
+        perspective-origin: 50% 32%;
+      }
+
+      .deck-inner {
+        position: relative;
+        transform-style: preserve-3d;
+        transform: rotateX(calc(9deg + var(--py, 0) * 5deg))
+          rotateY(calc(-13deg + var(--px, 0) * 7deg)) translateZ(var(--dolly, 0px));
+        transition: transform 380ms cubic-bezier(0.16, 0.84, 0.44, 1);
+        will-change: transform;
+      }
+
+      .sheet {
+        position: absolute;
+        inset: 0;
+        border: 1px solid var(--stage-rule);
+        border-radius: 0.6rem;
+        background: var(--stage-2);
+      }
+
+      .sheet-1 {
+        transform: translateZ(-74px) translate(-36px, 22px);
+      }
+
+      .sheet-2 {
+        transform: translateZ(-37px) translate(-18px, 11px);
+      }
+
+      .page {
+        position: relative;
+        border: 1px solid var(--stage-rule);
+        border-radius: 0.6rem;
+        background: var(--stage-2);
+        padding: 1rem 1.1rem 1.1rem;
+        box-shadow: 0 34px 64px -22px rgb(0 0 0 / 0.85);
+      }
+
+      .page-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding-bottom: 0.55rem;
+        border-bottom: 1px solid var(--stage-rule);
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.625rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--stage-ink-3);
+      }
+
+      table.ledger {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.6875rem;
+        margin-top: 0.6rem;
+      }
+
+      table.ledger td {
+        padding: 0.2rem 0;
+        color: var(--stage-ink-2);
+      }
+
+      table.ledger td:first-child {
+        width: 3.2rem;
+        color: var(--stage-ink-3);
+      }
+
+      table.ledger td:last-child {
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      table.ledger tr[data-suspect="true"] td {
+        color: var(--stage-red);
+      }
+
+      .figure-mark {
+        background: rgb(232 131 107 / 0.15);
+        box-shadow: inset 0 0 0 1px rgb(232 131 107 / 0.4);
+        border-radius: 2px;
+        padding: 0 0.2rem;
+      }
+
+      .parity {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-top: 0.55rem;
+        padding-top: 0.5rem;
+        border-top: 1px solid var(--stage-rule);
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.6875rem;
+        color: var(--stage-ink-3);
+      }
+
+      .parity b {
+        font-weight: 600;
+        transition: color 300ms ease;
+      }
+
+      .parity[data-balanced="false"] b {
+        color: var(--stage-red);
+      }
+
+      .parity[data-balanced="true"] b {
+        color: var(--stage-green);
+      }
+
+      .stage-note {
+        display: flex;
+        gap: 0.5rem;
+        align-items: flex-start;
+        margin-top: 0.75rem;
+        padding: 0.45rem 0.55rem;
+        border: 1px solid rgb(220 174 96 / 0.28);
+        background: rgb(220 174 96 / 0.1);
+        border-radius: 0.4rem;
+        font-size: 0.6875rem;
+        line-height: 1.45;
+        color: var(--stage-ink-2);
+      }
+
+      .dot {
+        flex: none;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        margin-top: 0.42rem;
+        background: var(--stage-ochre);
+      }
+
+      /* --- Pipeline ------------------------------------------------------- */
+
+      .pipeline {
+        display: grid;
+        gap: 1px;
+        background: var(--rule);
+        border: 1px solid var(--rule);
+        border-radius: 0.75rem;
+        overflow: hidden;
+        margin-top: 3rem;
+      }
+
+      @media (min-width: 54rem) {
+        .pipeline {
+          grid-template-columns: repeat(5, 1fr);
+        }
+      }
+
+      .stage-card {
+        background: var(--paper);
+        padding: 1.5rem 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        transition: background 160ms ease;
+      }
+
+      .stage-card:hover {
+        background: var(--paper-2);
+      }
+
+      .stage-card .step {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.6875rem;
+        color: var(--petrol);
+        letter-spacing: 0.08em;
+      }
+
+      .stage-card h3 {
+        font-size: 1.0625rem;
+      }
+
+      .stage-card p {
+        font-size: 0.875rem;
+        color: var(--ink-3);
+        line-height: 1.55;
+      }
+
+      /* --- Localiser demo -------------------------------------------------- */
+
+      .demo {
+        display: grid;
+        gap: 2rem;
+        margin-top: 2.75rem;
+        align-items: start;
+      }
+
+      @media (min-width: 58rem) {
+        .demo {
+          grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+          gap: 3rem;
+        }
+      }
+
+      .evidence {
+        border: 1px solid var(--rule);
+        border-radius: 0.75rem;
+        background: var(--paper-2);
+        padding: 1.25rem;
+      }
+
+      .evidence h3 {
+        font-size: 1rem;
+        margin-bottom: 0.25rem;
+      }
+
+      .evidence > p {
+        font-size: 0.8125rem;
+        color: var(--ink-3);
+        margin-bottom: 1rem;
+      }
+
+      .switch {
+        display: flex;
+        gap: 0.7rem;
+        align-items: flex-start;
+        padding: 0.65rem 0;
+        border-top: 1px solid var(--rule-soft);
+        cursor: pointer;
+      }
+
+      .switch input {
+        margin: 0.3rem 0 0;
+        accent-color: var(--petrol);
+        width: 1rem;
+        height: 1rem;
+        cursor: pointer;
+        flex: none;
+      }
+
+      .switch span {
+        font-size: 0.875rem;
+        line-height: 1.45;
+      }
+
+      .switch small {
+        display: block;
+        color: var(--ink-4);
+        font-size: 0.75rem;
+      }
+
+      .verdict {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.5rem 0.75rem;
+        margin-bottom: 1rem;
+      }
+
+      .verdict strong {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 1.5rem;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
+      }
+
+      .verdict span {
+        font-size: 0.875rem;
+        color: var(--ink-3);
+      }
+
+      ol.candidates {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .candidate {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 0.25rem 1rem;
+        align-items: center;
+        border: 1px solid var(--rule);
+        border-radius: 0.6rem;
+        background: var(--paper);
+        padding: 0.75rem 0.9rem;
+        transition:
+          opacity 260ms ease,
+          transform 260ms cubic-bezier(0.16, 0.84, 0.44, 1),
+          border-color 200ms ease;
+      }
+
+      .candidate[data-out="true"] {
+        opacity: 0.34;
+        border-style: dashed;
+      }
+
+      .candidate[data-truth="true"] {
+        border-color: color-mix(in srgb, var(--green) 45%, var(--rule));
+        background: color-mix(in srgb, var(--green) 7%, var(--paper));
+      }
+
+      .candidate .who {
+        font-weight: 500;
+      }
+
+      .candidate .why {
+        grid-column: 1 / -1;
+        font-size: 0.8125rem;
+        color: var(--ink-3);
+      }
+
+      .candidate .score {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.875rem;
+        font-weight: 600;
+      }
+
+      .candidate .move {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.8125rem;
+        color: var(--ink-3);
+      }
+
+      .candidate .move s {
+        color: var(--ink-4);
+      }
+
+      .truth-tag {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.625rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--green);
+        border: 1px solid color-mix(in srgb, var(--green) 40%, transparent);
+        border-radius: 0.25rem;
+        padding: 0.05rem 0.3rem;
+        margin-left: 0.4rem;
+        vertical-align: 0.08em;
+      }
+
+      /* --- Modules table ---------------------------------------------------- */
+
+      .modules {
+        margin-top: 2.5rem;
+        border: 1px solid var(--rule);
+        border-radius: 0.75rem;
+        overflow: hidden;
+      }
+
+      .modules-scroll {
+        overflow-x: auto;
+      }
+
+      table.schedule {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9375rem;
+      }
+
+      table.schedule th {
+        text-align: left;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.6875rem;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ink-4);
+        background: var(--paper-2);
+        padding: 0.7rem 1rem;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--rule);
+      }
+
+      table.schedule td {
+        padding: 0.8rem 1rem;
+        border-bottom: 1px solid var(--rule-soft);
+        vertical-align: top;
+      }
+
+      table.schedule tr:last-child td {
+        border-bottom: 0;
+      }
+
+      table.schedule tbody tr {
+        transition: background 140ms ease;
+      }
+
+      table.schedule tbody tr:hover {
+        background: var(--paper-2);
+      }
+
+      td.mod {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.8125rem;
+        color: var(--petrol);
+        white-space: nowrap;
+        width: 3.5rem;
+      }
+
+      td.what {
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      td.detail {
+        color: var(--ink-3);
+        font-size: 0.875rem;
+        min-width: 22rem;
+      }
+
+      /* --- Limits ------------------------------------------------------------ */
+
+      .limits {
+        display: grid;
+        gap: 1px;
+        background: var(--rule);
+        border: 1px solid var(--rule);
+        border-radius: 0.75rem;
+        overflow: hidden;
+        margin-top: 2.5rem;
+      }
+
+      @media (min-width: 50rem) {
+        .limits {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .limit {
+        background: var(--paper);
+        padding: 1.35rem 1.4rem;
+      }
+
+      .limit h3 {
+        font-size: 1rem;
+        margin-bottom: 0.35rem;
+      }
+
+      .limit p {
+        font-size: 0.875rem;
+        color: var(--ink-3);
+        line-height: 1.55;
+      }
+
+      /* --- Reveal ------------------------------------------------------------ */
+
+      .reveal {
+        opacity: 0;
+        transform: translateY(14px);
+        transition:
+          opacity 620ms cubic-bezier(0.16, 0.84, 0.44, 1),
+          transform 620ms cubic-bezier(0.16, 0.84, 0.44, 1);
+      }
+
+      .reveal[data-shown="true"] {
+        opacity: 1;
+        transform: none;
+      }
+
+      /* --- Footer ------------------------------------------------------------ */
+
+      footer {
+        border-top: 1px solid var(--rule);
+        padding-block: 3rem 4rem;
+      }
+
+      .footer-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem 3rem;
+        align-items: baseline;
+      }
+
+      footer p {
+        font-size: 0.875rem;
+        color: var(--ink-3);
+      }
+
+      .stack {
+        margin-left: auto;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.75rem;
+        color: var(--ink-4);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.001ms !important;
+          transition-duration: 0.001ms !important;
+          scroll-behavior: auto !important;
+        }
+
+        .reveal {
+          opacity: 1;
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- This page is the long technical argument; index.html is the client
+         page and download.html hands over the installer. A reader who lands
+         here from a search needs a way to the other two. -->
+    <p style="margin:0;padding:.75rem 1.5rem;border-bottom:1px solid var(--rule,#d9d1c4);font:500 .88rem/1.5 var(--sans,system-ui);display:flex;gap:1.4rem;align-items:center">
+      <a href="index.html" style="color:inherit;text-decoration:none;font-weight:600">&larr; LedgerIQ</a>
+      <a href="index.html" style="color:inherit;opacity:.7;text-decoration:none">Overview</a>
+      <a href="download.html" style="color:inherit;opacity:.7;text-decoration:none;margin-left:auto">Download</a>
+    </p>
+    <header class="masthead" id="masthead">
+      <div class="wrap">
+        <a class="brand" href="#top">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none">
+            <rect x="1" y="1" width="22" height="22" rx="5.5" fill="currentColor" />
+            <path
+              d="M6 8.75h12M12 8.75V18"
+              stroke="var(--paper)"
+              stroke-width="1.75"
+              stroke-linecap="round"
+            />
+            <path
+              d="M7.75 12.4h2.6M7.75 15.4h2.6"
+              stroke="var(--paper)"
+              stroke-width="1.75"
+              stroke-linecap="round"
+            />
+            <path
+              d="M13.65 12.4h2.6M13.65 15.4h2.6"
+              stroke="var(--paper)"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              opacity="0.42"
+            />
+          </svg>
+          Ledger<span>IQ</span>
+        </a>
+
+        <nav>
+          <a href="#mechanism">Mechanism</a>
+          <a href="#localiser">Error localisation</a>
+          <a href="#modules">Modules</a>
+          <a href="#limits">Limits</a>
+        </nav>
+
+        <button class="theme-toggle" id="theme" type="button" aria-label="Switch theme">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 3a9 9 0 1 0 9 9c-4.97 0-9-4.03-9-9Z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- ============================ HERO ============================ -->
+      <section class="hero">
+        <div class="wrap hero-grid">
+          <div>
+            <p class="eyebrow">Fifth Schedule · Companies Act 2017 · runs offline</p>
+            <h1>
+              The model reads the page. It is <em>never</em> allowed to do the
+              arithmetic.
+            </h1>
+            <p class="hero-sub">
+              LedgerIQ compiles a statutory financial statement pack from
+              messy client documents — scans, PDFs, spreadsheets — on the machine
+              it runs on. No cloud service ever sees a client ledger.
+            </p>
+
+            <div class="hero-meta">
+              <div>
+                <b class="num">535</b>
+                <small>automated tests</small>
+              </div>
+              <div>
+                <b class="num">43</b>
+                <small>API endpoints</small>
+              </div>
+              <div>
+                <b class="num">0</b>
+                <small>outbound requests</small>
+              </div>
+              <div>
+                <b class="num">0.1<span style="font-size: 0.75rem">s</span></b>
+                <small>to localise an error</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- The stage: a scan, mid-verification. -->
+          <div class="stage" id="stage">
+            <div class="deck" id="deck">
+              <div class="deck-inner" id="deckInner">
+                <div class="sheet sheet-1"></div>
+                <div class="sheet sheet-2"></div>
+
+                <div class="page">
+                  <div class="page-head">
+                    <span>Trial balance · p.3</span>
+                    <span id="pageState">scanned</span>
+                  </div>
+
+                  <table class="ledger">
+                    <tbody>
+                      <tr>
+                        <td>4100</td>
+                        <td>Revenue</td>
+                        <td>18,402,115.00</td>
+                      </tr>
+                      <tr>
+                        <td>5100</td>
+                        <td>Cost of sales</td>
+                        <td>11,208,430.00</td>
+                      </tr>
+                      <tr data-suspect="true">
+                        <td>6200</td>
+                        <td>Salaries</td>
+                        <td><span class="figure-mark" id="suspectFigure">3,940,000.00</span></td>
+                      </tr>
+                      <tr>
+                        <td>6400</td>
+                        <td>Depreciation</td>
+                        <td>1,102,884.00</td>
+                      </tr>
+                    </tbody>
+                  </table>
+
+                  <div class="parity" id="parity" data-balanced="false">
+                    <span>Debits − Credits</span>
+                    <b id="parityValue">30,000.00</b>
+                  </div>
+
+                  <div class="stage-note">
+                    <span class="dot"></span>
+                    <span id="stageNote">
+                      Parity fails. Four figures would each explain it — all four
+                      are shown, none is applied.
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================= MECHANISM ========================= -->
+      <section id="mechanism">
+        <div class="wrap">
+          <div class="lede reveal">
+            <p class="eyebrow">The division of labour</p>
+            <h2>Asking a language model to read a balance sheet is the bug, not the feature.</h2>
+            <p>
+              A model that both reads a figure and reasons about it can produce a
+              trial balance that balances because it decided it should. Here the
+              model's job ends at character recognition. Everything downstream is
+              a deterministic solver enforcing an accounting law that either holds
+              or does not.
+            </p>
+            <p>
+              That split is what makes the output checkable. Every figure carries
+              the document, page and bounding box it was read from, and every
+              correction carries the reason someone gave for it.
+            </p>
+          </div>
+
+          <!-- The pipeline is a genuine sequence, so it is numbered. -->
+          <ol class="pipeline reveal" style="list-style: none; padding: 0">
+            <li class="stage-card">
+              <span class="step num">01</span>
+              <h3>Ingest</h3>
+              <p>
+                PDF text layer, spreadsheet, or a quantised vision model for a
+                scan. Subtotal rows are kept, not discarded.
+              </p>
+            </li>
+            <li class="stage-card">
+              <span class="step num">02</span>
+              <h3>Verify</h3>
+              <p>
+                Parity, roll-ups and printed totals are checked symbolically. A
+                failure is localised, not swallowed.
+              </p>
+            </li>
+            <li class="stage-card">
+              <span class="step num">03</span>
+              <h3>Compile</h3>
+              <p>
+                Chart of accounts mapped to a statutory taxonomy, year-end
+                adjustments resolved as a dependency graph.
+              </p>
+            </li>
+            <li class="stage-card">
+              <span class="step num">04</span>
+              <h3>Review</h3>
+              <p>
+                Bank reconciliation, three-way matching, withholding and sales
+                tax, and journal-entry analytics.
+              </p>
+            </li>
+            <li class="stage-card">
+              <span class="step num">05</span>
+              <h3>Issue</h3>
+              <p>
+                An Excel workpaper pack with live formulas — editing an
+                unadjusted figure recalculates the statements.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ========================= LOCALISER ========================= -->
+      <section id="localiser" style="background: var(--paper-2); border-block: 1px solid var(--rule)">
+        <div class="wrap">
+          <div class="lede reveal">
+            <p class="eyebrow">The part that is actually novel</p>
+            <h2>When the trial balance does not balance, it solves for which figure could be wrong.</h2>
+            <p>
+              Not a guess. It finds the smallest set of cells whose correction
+              would satisfy every invariant at once, enumerates the alternatives
+              of that same size, and ranks them by how closely each resembles a
+              real scanning error — a misread digit, a transposition, a missed
+              parenthetical negative.
+            </p>
+            <p>
+              The honest part is what happens next. With one failing constraint
+              several figures explain the imbalance equally well, and the system
+              says so rather than picking one. Add independent evidence and the
+              candidate set narrows.
+            </p>
+          </div>
+
+          <div class="demo reveal">
+            <div class="evidence">
+              <h3>Evidence available</h3>
+              <p>Switch on what the scan actually gave us.</p>
+
+              <label class="switch">
+                <input type="checkbox" id="ev-parity" checked disabled />
+                <span>
+                  Debit–credit parity
+                  <small>Always available. Out by 30,000.00.</small>
+                </span>
+              </label>
+
+              <label class="switch">
+                <input type="checkbox" id="ev-subtotal" />
+                <span>
+                  One printed subtotal
+                  <small>The page footed to a total the extractor kept.</small>
+                </span>
+              </label>
+
+              <label class="switch">
+                <input type="checkbox" id="ev-carry" />
+                <span>
+                  Page carry-forward
+                  <small>The balance brought forward from page 2.</small>
+                </span>
+              </label>
+            </div>
+
+            <div>
+              <div class="verdict">
+                <strong id="count">4 candidates</strong>
+                <span id="ranking">the true figure ranks second</span>
+              </div>
+              <ol class="candidates" id="candidates"></ol>
+              <p style="margin-top: 1rem; font-size: 0.8125rem; color: var(--ink-4)">
+                Figures illustrate the behaviour described in the project's
+                evaluation notes. Two compensating errors satisfy every linear
+                invariant and are not detectable by this method — a property of
+                the approach, stated rather than hidden.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================== MODULES ========================== -->
+      <section id="modules">
+        <div class="wrap">
+          <div class="lede reveal">
+            <p class="eyebrow">Nine modules</p>
+            <h2>A compilation engine, and the review work that has to happen around it.</h2>
+            <p>
+              Each module is a solver with its own invariants, not a screen. The
+              interface is where they surface; the guarantees live underneath.
+            </p>
+          </div>
+
+          <div class="modules reveal">
+            <div class="modules-scroll">
+              <table class="schedule">
+                <thead>
+                  <tr>
+                    <th scope="col">Ref</th>
+                    <th scope="col">Module</th>
+                    <th scope="col">What it is responsible for</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mod">M1</td>
+                    <td class="what">Chart of accounts</td>
+                    <td class="detail">
+                      Maps a client's own account names onto the statutory
+                      taxonomy, with a confidence per line and a hand-set mapping
+                      that survives the next run.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="mod">M2</td>
+                    <td class="what">Year-end adjustments</td>
+                    <td class="detail">
+                      Depreciation, prepayments, accruals and provisions resolved
+                      as a dependency graph, so the participation fund is charged
+                      before tax and tax on what is left.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="mod">M3</td>
+                    <td class="what">Statutory statements</td>
+                    <td class="detail">
+                      Balance sheet, profit and loss, changes in equity, and a
+                      numbered notes tree cross-referenced to the face. A note
+                      that disagrees blocks the pack from being issued.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="mod">M4</td>
+                    <td class="what">Bank reconciliation</td>
+                    <td class="detail">
+                      Set-packing match between statement and cash book, then the
+                      bridge between the two balances in the order it is filed.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="mod">M5</td>
+                    <td class="what">Withholding and sales tax</td>
+                    <td class="detail">
+                      Effective-dated rate tables. The withholding threshold
+                      applies to the aggregate, not to each payment.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="mod">M6</td>
+                    <td class="what">Three-way matching</td>
+                    <td class="detail">
+                      Purchase order against goods received against supplier
+                      invoice, compared in base units so a carton is not matched
+                      against a piece.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="mod">M7</td>
+                    <td class="what">Document ingest</td>
+                    <td class="detail">
+                      Text layer, spreadsheet, or vision. Table reconstruction and
+                      page stitching, with a bounding box carried on every figure.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="mod">M8</td>
+                    <td class="what">Journal analytics</td>
+                    <td class="detail">
+                      The characteristics ISA 240 asks about, an isolation forest
+                      for what is unusual in this ledger, and a Benford
+                      first-digit test over the population.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="mod">M9</td>
+                    <td class="what">Excel workpapers</td>
+                    <td class="detail">
+                      An OpenXML workbook with live formulas rather than pasted
+                      values, so a reviewer can trace and re-run the arithmetic.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================== LIMITS =========================== -->
+      <section id="limits" style="background: var(--paper-2); border-block: 1px solid var(--rule)">
+        <div class="wrap">
+          <div class="lede reveal">
+            <p class="eyebrow">Stated, not buried</p>
+            <h2>What it does not do.</h2>
+            <p>
+              A tool that produces a signed financial statement has to be honest
+              about its edges. These are in the repository's own documentation,
+              and they are here for the same reason.
+            </p>
+          </div>
+
+          <div class="limits reveal">
+            <div class="limit">
+              <h3>No cash flow statement</h3>
+              <p>
+                The indirect method needs a prior period. Fabricating one would be
+                worse than omitting the statement.
+              </p>
+            </div>
+            <div class="limit">
+              <h3>Fourth Schedule not implemented</h3>
+              <p>
+                Listed companies are out of scope. The Fifth Schedule is
+                implemented; adding the Fourth is a YAML file, not a release.
+              </p>
+            </div>
+            <div class="limit">
+              <h3>Compensating errors are invisible</h3>
+              <p>
+                Two errors that cancel leave every linear invariant satisfied.
+                That is a property of the method, not an omission.
+              </p>
+            </div>
+            <div class="limit">
+              <h3>The vision backend is unbenchmarked</h3>
+              <p>
+                It is written against a configurable checkpoint and no accuracy
+                claim is made for it until that measurement exists.
+              </p>
+            </div>
+            <div class="limit">
+              <h3>Loopback only</h3>
+              <p>
+                No TLS of its own. Exposing it on a network needs a reverse proxy,
+                and the launcher refuses to bind beyond loopback until an operator
+                acknowledges that.
+              </p>
+            </div>
+            <div class="limit">
+              <h3>A person still signs it</h3>
+              <p>
+                Nothing here is an opinion. The partner reviewing the file is the
+                control; this shortens the work and shows its reasoning.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap footer-grid">
+        <p>
+          LedgerIQ — final year project.<br />
+          Statutory financial statement compilation, entirely on-premises.
+        </p>
+        <p class="stack">
+          FastAPI · SQLite · React · Electron<br />
+          Decimal arithmetic throughout — no float touches a monetary figure.
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        /* --- Theme -------------------------------------------------------
+           Three states, same as the application: an explicit choice wins over
+           the operating system in both directions. */
+        var root = document.documentElement;
+        var toggle = document.getElementById("theme");
+
+        function prefersDark() {
+          return window.matchMedia("(prefers-color-scheme: dark)").matches;
+        }
+
+        try {
+          var saved = localStorage.getItem("ledgeriq.site.theme");
+          if (saved === "dark" || saved === "light") root.setAttribute("data-theme", saved);
+        } catch (e) {
+          /* Storage blocked. Follow the system, which is the default anyway. */
+        }
+
+        toggle.addEventListener("click", function () {
+          var current = root.getAttribute("data-theme");
+          var isDark = current ? current === "dark" : prefersDark();
+          var next = isDark ? "light" : "dark";
+          root.setAttribute("data-theme", next);
+          try {
+            localStorage.setItem("ledgeriq.site.theme", next);
+          } catch (e) {
+            /* The choice still applies to this page view. */
+          }
+        });
+
+        /* --- Masthead rule appears only once the page has moved ---------- */
+        var masthead = document.getElementById("masthead");
+
+        /* --- Reveal on entry -------------------------------------------- */
+        var revealables = document.querySelectorAll(".reveal");
+        if (!("IntersectionObserver" in window) || reduced) {
+          revealables.forEach(function (node) {
+            node.setAttribute("data-shown", "true");
+          });
+        } else {
+          var seen = new IntersectionObserver(
+            function (entries) {
+              entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                  entry.target.setAttribute("data-shown", "true");
+                  seen.unobserve(entry.target);
+                }
+              });
+            },
+            { rootMargin: "0px 0px -12% 0px", threshold: 0.08 },
+          );
+          revealables.forEach(function (node) {
+            seen.observe(node);
+          });
+        }
+
+        /* --- The stage ---------------------------------------------------
+           Pointer parallax and a scroll dolly, both written to custom
+           properties and both read by one transform, so they compose instead
+           of fighting over the same matrix. */
+        var deckInner = document.getElementById("deckInner");
+        var stage = document.getElementById("stage");
+        var targetX = 0;
+        var targetY = 0;
+        var currentX = 0;
+        var currentY = 0;
+        var pointing = false;
+
+        if (!reduced) {
+          stage.addEventListener("pointermove", function (event) {
+            var box = stage.getBoundingClientRect();
+            targetX = (event.clientX - box.left) / box.width - 0.5;
+            targetY = (event.clientY - box.top) / box.height - 0.5;
+            pointing = true;
+          });
+          stage.addEventListener("pointerleave", function () {
+            targetX = 0;
+            targetY = 0;
+            pointing = false;
+          });
+        }
+
+        var ticking = false;
+        function frame() {
+          ticking = false;
+
+          // Ease toward the pointer rather than tracking it exactly. The lag is
+          // what gives the stack weight; tracking one-to-one feels like a decal.
+          var k = pointing ? 0.12 : 0.06;
+          currentX += (targetX - currentX) * k;
+          currentY += (targetY - currentY) * k;
+          deckInner.style.setProperty("--px", currentX.toFixed(4));
+          deckInner.style.setProperty("--py", currentY.toFixed(4));
+
+          if (Math.abs(targetX - currentX) > 0.0005 || Math.abs(targetY - currentY) > 0.0005) {
+            request();
+          }
+        }
+
+        function request() {
+          if (!ticking) {
+            ticking = true;
+            window.requestAnimationFrame(frame);
+          }
+        }
+
+        if (!reduced) {
+          stage.addEventListener("pointermove", request);
+          stage.addEventListener("pointerleave", request);
+        }
+
+        var scrollTicking = false;
+        function onScroll() {
+          scrollTicking = false;
+          masthead.setAttribute("data-stuck", String(window.scrollY > 8));
+
+          if (reduced) return;
+          var box = stage.getBoundingClientRect();
+          // Dolly the camera as the stage leaves: the stack recedes rather than
+          // simply scrolling off, which is the only place true Z is spent.
+          var progress = Math.min(Math.max(-box.top / (box.height || 1), 0), 1);
+          deckInner.style.setProperty("--dolly", (-progress * 90).toFixed(1) + "px");
+        }
+
+        window.addEventListener(
+          "scroll",
+          function () {
+            if (!scrollTicking) {
+              scrollTicking = true;
+              window.requestAnimationFrame(onScroll);
+            }
+          },
+          { passive: true },
+        );
+        onScroll();
+
+        /* --- Error localisation -----------------------------------------
+           The candidate set and its ranking under each combination of
+           evidence. These mirror the behaviour recorded in the project's
+           evaluation notes: parity alone leaves four candidates with the true
+           figure second; one printed subtotal cuts it to two and lifts the
+           true figure to the top at 0.95. */
+        var CANDIDATES = [
+          {
+            id: "salaries",
+            who: "6200 Salaries",
+            from: "3,940,000.00",
+            to: "3,910,000.00",
+            why: "single misread digit, 4 → 1",
+            truth: true,
+          },
+          {
+            id: "revenue",
+            who: "4100 Revenue",
+            from: "18,402,115.00",
+            to: "18,432,115.00",
+            why: "single misread digit, 0 → 3",
+            truth: false,
+          },
+          {
+            id: "cos",
+            who: "5100 Cost of sales",
+            from: "11,208,430.00",
+            to: "11,238,430.00",
+            why: "single misread digit, 0 → 3",
+            truth: false,
+          },
+          {
+            id: "depreciation",
+            who: "6400 Depreciation",
+            from: "1,102,884.00",
+            to: "1,072,884.00",
+            why: "transposition across the thousands",
+            truth: false,
+          },
+        ];
+
+        // Each evidence combination names which candidates survive and what
+        // the surviving scores become.
+        var OUTCOMES = {
+          "": {
+            keep: ["salaries", "revenue", "cos", "depreciation"],
+            scores: { revenue: 0.81, salaries: 0.78, cos: 0.74, depreciation: 0.52 },
+            order: ["revenue", "salaries", "cos", "depreciation"],
+            ranking: "the true figure ranks second",
+          },
+          subtotal: {
+            keep: ["salaries", "depreciation"],
+            scores: { salaries: 0.95, depreciation: 0.44 },
+            order: ["salaries", "depreciation"],
+            ranking: "the true figure ranks first, at 0.95",
+          },
+          carry: {
+            keep: ["salaries", "revenue", "cos"],
+            scores: { revenue: 0.8, salaries: 0.79, cos: 0.73 },
+            order: ["revenue", "salaries", "cos"],
+            ranking: "still ambiguous — the true figure ranks second",
+          },
+          "carry+subtotal": {
+            keep: ["salaries"],
+            scores: { salaries: 0.98 },
+            order: ["salaries"],
+            ranking: "one candidate remains",
+          },
+        };
+
+        var list = document.getElementById("candidates");
+        var count = document.getElementById("count");
+        var ranking = document.getElementById("ranking");
+        var subtotalBox = document.getElementById("ev-subtotal");
+        var carryBox = document.getElementById("ev-carry");
+        var parity = document.getElementById("parity");
+        var parityValue = document.getElementById("parityValue");
+        var stageNote = document.getElementById("stageNote");
+        var pageState = document.getElementById("pageState");
+
+        function key() {
+          var parts = [];
+          if (carryBox.checked) parts.push("carry");
+          if (subtotalBox.checked) parts.push("subtotal");
+          return parts.join("+");
+        }
+
+        function render() {
+          var outcome = OUTCOMES[key()] || OUTCOMES[""];
+          var kept = outcome.keep;
+
+          list.textContent = "";
+
+          outcome.order.forEach(function (id) {
+            var candidate = CANDIDATES.filter(function (c) {
+              return c.id === id;
+            })[0];
+            if (!candidate) return;
+
+            var item = document.createElement("li");
+            item.className = "candidate";
+            item.setAttribute("data-truth", String(candidate.truth));
+
+            var who = document.createElement("div");
+            who.className = "who";
+            who.textContent = candidate.who;
+            if (candidate.truth) {
+              var tag = document.createElement("span");
+              tag.className = "truth-tag";
+              tag.textContent = "actual error";
+              who.appendChild(tag);
+            }
+
+            var score = document.createElement("div");
+            score.className = "score";
+            score.textContent = outcome.scores[id].toFixed(2);
+
+            var why = document.createElement("div");
+            why.className = "why";
+            var move = document.createElement("span");
+            move.className = "move";
+            var struck = document.createElement("s");
+            struck.textContent = candidate.from;
+            move.appendChild(struck);
+            move.appendChild(document.createTextNode(" → " + candidate.to));
+            why.appendChild(move);
+            why.appendChild(document.createTextNode(" · " + candidate.why));
+
+            item.appendChild(who);
+            item.appendChild(score);
+            item.appendChild(why);
+            list.appendChild(item);
+          });
+
+          count.textContent = kept.length === 1 ? "1 candidate" : kept.length + " candidates";
+          ranking.textContent = outcome.ranking;
+
+          // The stage answers the demo: once one candidate stands alone, the
+          // page can be shown corrected and the parity line closes.
+          var settled = kept.length === 1;
+          parity.setAttribute("data-balanced", String(settled));
+          parityValue.textContent = settled ? "0.00" : "30,000.00";
+          pageState.textContent = settled ? "corrected" : "scanned";
+          stageNote.textContent = settled
+            ? "One correction satisfies every invariant. It is proposed, with its reason, for a person to accept."
+            : kept.length +
+              " figures would each explain the imbalance — all of them are shown, none is applied.";
+        }
+
+        subtotalBox.addEventListener("change", render);
+        carryBox.addEventListener("change", render);
+        render();
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LedgerIQ</title>
+    <script>
+      // Runs during parse, before the first paint, so the window never shows a
+      // white flash on its way to the dark theme. Deliberately duplicated from
+      // src/lib/theme.ts rather than imported: a module import would land after
+      // paint, which is the whole problem. Kept to a few lines for that reason.
+      (function () {
+        try {
+          var stored = null;
+          try {
+            stored = window.localStorage.getItem("ledgeriq.theme");
+          } catch (e) {
+            // Storage blocked. Fall through to the system preference.
+          }
+          var dark =
+            stored === "dark" ||
+            ((stored === "system" || stored === null) &&
+              typeof window.matchMedia === "function" &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches);
+          if (dark) document.documentElement.classList.add("dark");
+          document.documentElement.style.colorScheme = dark ? "dark" : "light";
+          // The canvas tone, inlined, so the gap between paint and stylesheet
+          // is the app's background rather than the browser's white.
+          document.documentElement.style.background = dark
+            ? "#090c0b"
+            : "#f4f1ea";
+        } catch (e) {
+          // Any failure here just means the default light theme. Never fatal.
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
