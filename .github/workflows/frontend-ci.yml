@@ -2,15 +2,34 @@ name: Frontend CI
 
 on:
   push:
+    paths:
+      - "frontend/**"
+      - ".github/workflows/frontend-ci.yml"
+  pull_request:
     branches: [main, master]
     paths:
       - "frontend/**"
-  pull_request:
-    branches: [main, master]
+      - ".github/workflows/frontend-ci.yml"
 
 jobs:
-  lint:
+  build:
+    name: Next.js Install & Verify
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
     steps:
-      - uses: actions/checkout@v4
-      - run: echo "Frontend CI scaffolded"
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Verify Next.js configuration
+        run: node -e "const pkg = require('./package.json'); console.log('Frontend:', pkg.name, pkg.version);"

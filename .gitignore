@@ -36,3 +36,8 @@ frontend/node_modules/
 
 # Local file storage uploads
 uploads/
+
+# Large local datasets, archives, and scratch files
+data/Fahad/
+*.zip
+scratch/
